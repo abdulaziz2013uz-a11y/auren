@@ -1,0 +1,43 @@
+{% extends "grandpalace/dashboard/base.html" %}
+
+{% block title %}Rooms &amp; rates — GRAND PALACE{% endblock %}
+{% block dash_active %}rooms{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div><p class="eyebrow dark">Inventory</p><h2>Rooms &amp; rates</h2></div>
+    <a class="btn btn-brass" href="{% url 'grandpalace:dashboard_room_new' %}">Add room type</a>
+</header>
+
+<div class="table-wrap">
+    <table class="dash-table">
+        <thead><tr><th>Room type</th><th>Rate</th><th>Guests</th><th>Physical rooms</th><th>Bookings</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            {% for room_type in room_types %}
+                <tr>
+                    <td><a href="{% url 'grandpalace:dashboard_room_edit' room_type.pk %}">{{ room_type.name }}</a><br><small>{{ room_type.tagline }}</small></td>
+                    <td>${{ room_type.price_per_night|floatformat:2 }}</td>
+                    <td>{{ room_type.max_guests }}</td>
+                    <td>{{ room_type.room_count }}</td>
+                    <td>{{ room_type.booking_total }}</td>
+                    <td>{% if room_type.is_active %}Active{% else %}Hidden{% endif %}</td>
+                    <td class="table-actions"><a href="{% url 'grandpalace:dashboard_room_edit' room_type.pk %}">Edit</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="table-empty">No room types yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<section class="panel">
+    <header class="panel-head"><h3>Physical rooms</h3></header>
+    <div class="room-chips">
+        {% for room in rooms %}
+            <span class="room-chip {% if not room.is_active %}is-off{% endif %}">{{ room.number }} · {{ room.room_type.name }}</span>
+        {% empty %}
+            <p class="empty-copy">Add rooms in the Django admin to make a room type bookable.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d1b2a">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1b2a'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='36' fill='%23d8bd8c' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+    <title>{% block title %}GRAND PALACE — A five-star address in Tashkent{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}GRAND PALACE is a five-star hotel of 96 rooms and suites, courtyards, a rooftop pool and a celebrated restaurant in the heart of Tashkent.{% endblock %}">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:site_name" content="GRAND PALACE">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="GRAND PALACE — A five-star address in Tashkent">
+    <meta property="og:description" content="96 rooms and suites, courtyards, a rooftop pool and a celebrated restaurant in the heart of Tashkent.">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'grandpalace/images/hero.jpg' %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'grandpalace/css/palace.css' %}">
+    <script src="{% static 'grandpalace/js/palace.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="demo-bar">
+        <div class="shell demo-inner">
+            <a href="{% url 'project_detail' 'grand-palace-hotel' %}#live-demo">← AUREN DEMO · GRAND PALACE</a>
+            <span class="demo-hide">A booking engine with live availability, built by AUREN.</span>
+            <a class="demo-phone" href="tel:{{ nexora.phone_tel }}">Order a site like this · {{ nexora.phone }}</a>
+        </div>
+    </div>
+
+    <header class="site-head" id="siteHead">
+        <div class="shell head-inner">
+            <a class="brand" href="{% url 'grandpalace:home' %}">
+                <span class="brand-crown" aria-hidden="true">◆</span>
+                <span class="brand-name">GRAND<br><em>PALACE</em></span>
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu" data-nav-toggle>
+                <span></span><span></span>
+            </button>
+            <nav class="primary-nav" aria-label="Main navigation">
+                <a href="{% url 'grandpalace:rooms' %}">Rooms &amp; suites</a>
+                <a href="{% url 'grandpalace:home' %}#facilities">The hotel</a>
+                <a href="{% url 'grandpalace:booking_lookup' %}">My booking</a>
+                <a href="{% url 'grandpalace:contact' %}">Contact</a>
+            </nav>
+            <div class="head-actions">
+                <a class="head-phone" href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+                <a class="btn btn-brass" href="{% url 'grandpalace:book' %}">Book a stay</a>
+            </div>
+        </div>
+        <div class="mobile-nav" id="mobileNav" hidden>
+            <nav class="shell">
+                <a href="{% url 'grandpalace:rooms' %}">Rooms &amp; suites</a>
+                <a href="{% url 'grandpalace:book' %}">Book a stay</a>
+                <a href="{% url 'grandpalace:booking_lookup' %}">My booking</a>
+                <a href="{% url 'grandpalace:contact' %}">Contact</a>
+                {% if user.is_staff %}<a href="{% url 'grandpalace:dashboard' %}">Hotel dashboard</a>{% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="shell messages" role="status" aria-live="polite">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags|default:'info' }}">
+                    <span>{{ message }}</span>
+                    <button type="button" aria-label="Dismiss" data-dismiss>×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="main">{% block content %}{% endblock %}</main>
+
+    <footer class="site-foot">
+        <div class="shell foot-grid">
+            <div>
+                <span class="foot-brand">GRAND PALACE</span>
+                <p>96 rooms and suites, a rooftop pool and three restaurants in the heart of Tashkent. A demonstration hotel website by AUREN.</p>
+                <a class="foot-call" href="tel:{{ nexora.phone_tel }}">Call AUREN · {{ nexora.phone }}</a>
+            </div>
+            <div>
+                <h2>The hotel</h2>
+                <p>1 Palace Square<br>Tashkent, Uzbekistan</p>
+                <p>Reception open 24 hours</p>
+            </div>
+            <div>
+                <h2>Reservations</h2>
+                <ul>
+                    <li><a href="{% url 'grandpalace:rooms' %}">Rooms &amp; suites</a></li>
+                    <li><a href="{% url 'grandpalace:book' %}">Book online</a></li>
+                    <li><a href="{% url 'grandpalace:booking_lookup' %}">Find my booking</a></li>
+                    <li><a href="{% url 'project_list' %}">More AUREN demos</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Contact</h2>
+                <p><a href="mailto:{{ nexora.email }}">{{ nexora.email }}</a></p>
+                <p>Check-in 15:00<br>Check-out 12:00</p>
+            </div>
+        </div>
+        <div class="shell foot-bottom">
+            <span>© 2026 GRAND PALACE — demonstration website.</span>
+            <span>Best rate guaranteed · Secure booking</span>
+        </div>
+    </footer>
+</body>
+</html>

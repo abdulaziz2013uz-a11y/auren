@@ -1,0 +1,27 @@
+{% extends "orders/base.html" %}
+
+{% block page_name %}server-error{% endblock %}
+{% block title %}Something went wrong — AUREN{% endblock %}
+{% block meta_description %}The site hit an unexpected error. Please try again, or contact AUREN directly.{% endblock %}
+{% block og_title %}Something went wrong — AUREN{% endblock %}
+{% block og_description %}The site hit an unexpected error.{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block content %}
+    <section class="page-hero error-hero">
+        <div class="hero-grid-lines" aria-hidden="true"></div>
+        <div class="hero-halo hero-halo-one" aria-hidden="true"></div>
+        <div class="container">
+            <p class="eyebrow"><span class="eyebrow-mark"></span> 500 / Server Error</p>
+            <h1>Something went<br><em>off script.</em></h1>
+            <div class="page-hero-footer">
+                <p>An unexpected error stopped this page from loading. Your enquiry was not lost if it had already been confirmed — please try again.</p>
+                <span class="page-hero-count">AUREN</span>
+            </div>
+            <div class="hero-actions">
+                <a class="button button-gold" href="{% url 'home' %}">Back to homepage <span aria-hidden="true">↗</span></a>
+                {% if auren.phone %}<a class="button button-outline" href="tel:{{ auren.phone_tel }}">Call {{ auren.phone }}</a>{% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "orders/base.html" %}
+
+{% block page_name %}projects{% endblock %}
+{% block title %}Selected Work — AUREN Creative Technologies{% endblock %}
+{% block meta_description %}Explore digital products built by AUREN: a premium fashion store, an Italian restaurant website and a luxury hotel booking engine. Open each live demo and try it yourself.{% endblock %}
+{% block og_title %}Selected Work — AUREN{% endblock %}
+{% block og_description %}Work that shows what we can build. Browse working digital products and start a project with AUREN.{% endblock %}
+{% block twitter_title %}Selected Work — AUREN{% endblock %}
+{% block body_class %}page-projects{% endblock %}
+
+{% block content %}
+    <section class="page-hero">
+        <div class="hero-grid-lines" aria-hidden="true"></div>
+        <div class="hero-halo hero-halo-one" aria-hidden="true"></div>
+        <div class="container">
+            <p class="eyebrow reveal"><span class="eyebrow-mark"></span> Selected Work</p>
+            <h1 class="reveal">Built to show<br><em>what's possible.</em></h1>
+            <div class="page-hero-footer reveal">
+                <p>Every project below is a real, working digital product — not a screenshot. Open a live demo, click through the customer journey and see what AUREN can build for you.</p>
+                <span class="page-hero-count">{{ project_total }} project{{ project_total|pluralize }} shown</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section portfolio-section">
+        <div class="container">
+            <form class="work-filters reveal" method="get" role="search">
+                <div class="filter-chips" aria-label="Filter by category">
+                    <a class="filter-chip{% if not active_category %} is-active{% endif %}" href="{% url 'project_list' %}{% if query %}?q={{ query|urlencode }}{% endif %}">All work</a>
+                    {% for category in categories %}
+                        <a class="filter-chip{% if active_category == category.value %} is-active{% endif %}" href="?category={{ category.value }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if featured_only %}&featured=1{% endif %}">{{ category.label }}</a>
+                    {% endfor %}
+                </div>
+                <div class="filter-search">
+                    <label class="visually-hidden" for="workSearch">Search projects</label>
+                    <input id="workSearch" type="search" name="q" value="{{ query }}" placeholder="Search by name, technology or service">
+                    {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+                    {% if featured_only %}<input type="hidden" name="featured" value="1">{% endif %}
+                    <button class="button button-gold" type="submit">Search</button>
+                </div>
+                <label class="filter-toggle">
+                    <input type="checkbox" name="featured" value="1" {% if featured_only %}checked{% endif %} onchange="this.form.submit()">
+                    <span>Featured only</span>
+                </label>
+            </form>
+
+            {% if projects %}
+                <div class="work-grid">
+                    {% for project in projects %}
+                        <article class="project-card reveal{% if forloop.first %} project-card-feature{% endif %}">
+                            <a class="project-card-media" href="{{ project.get_absolute_url }}" aria-label="View project: {{ project.title }}">
+                                {% if project.cover_image %}
+                                    <img src="{{ project.cover_image.url }}" alt="{{ project.title }} — {{ project.get_category_display }} by AUREN" loading="lazy" decoding="async">
+                                {% else %}
+                                    <span class="project-card-fallback" aria-hidden="true">{{ project.title|slice:":2" }}</span>
+                                {% endif %}
+                                <span class="project-card-category">{{ project.get_category_display }}</span>
+                                {% if project.is_featured %}<span class="project-card-featured">Featured</span>{% endif %}
+                            </a>
+                            <div class="project-card-body">
+                                <div class="project-card-top">
+                                    <h3><a href="{{ project.get_absolute_url }}">{{ project.title }}</a></h3>
+                                    <span class="project-card-arrow" aria-hidden="true">↗</span>
+                                </div>
+                                <p>{{ project.short_description }}</p>
+                                {% if project.tech_list %}
+                                    <ul class="tech-list" aria-label="Technologies used">
+                                        {% for tech in project.tech_list %}<li>{{ tech }}</li>{% endfor %}
+                                    </ul>
+                                {% endif %}
+                                <div class="project-card-actions">
+                                    <a class="button button-outline button-small" href="{{ project.get_absolute_url }}">View project</a>
+                                    {% if project.demo_href %}
+                                        <a class="button button-gold button-small" href="{{ project.demo_href }}"{% if project.live_url %} target="_blank" rel="noopener"{% endif %}>Live demo <span aria-hidden="true">↗</span></a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state reveal">
+                    <span class="empty-state-mark" aria-hidden="true">A.</span>
+                    {% if query or active_category or featured_only %}
+                        <p class="eyebrow">Nothing matched</p>
+                        <h3>No projects match those filters.</h3>
+                        <p>Try another category or clear the search. More work is launching soon.</p>
+                        <div class="empty-state-actions">
+                            <a class="button button-gold" href="{% url 'project_list' %}">Show all projects <span aria-hidden="true">↗</span></a>
+                            {% if auren.phone %}<a class="button button-outline" href="tel:{{ auren.phone_tel }}">Call {{ auren.phone }}</a>{% endif %}
+                        </div>
+                    {% else %}
+                        <p class="eyebrow">Portfolio</p>
+                        <h3>No projects have been published yet.</h3>
+                        <p>New work is being prepared and will appear here as soon as it is published. In the meantime, tell us about the digital product you need.</p>
+                        <div class="empty-state-actions">
+                            <a class="button button-gold" href="{% url 'home' %}#contact">Start a project <span aria-hidden="true">↗</span></a>
+                            {% if auren.phone %}<a class="button button-outline" href="tel:{{ auren.phone_tel }}">Call {{ auren.phone }}</a>{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="section cta-band">
+        <div class="container cta-band-inner reveal">
+            <div>
+                <p class="eyebrow">Your project next</p>
+                <h2>Have something <em>ambitious in mind?</em></h2>
+            </div>
+            <div class="cta-band-actions">
+                <p>Tell us about your business and the result you want. We will reply with a clear plan, a defined scope and a date.</p>
+                <div class="cta-band-buttons">
+                    {% if auren.phone %}<a class="button button-gold" href="tel:{{ auren.phone_tel }}">Call {{ auren.phone }}</a>{% endif %}
+                    <a class="button button-outline" href="{% url 'home' %}#contact">Start a project <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

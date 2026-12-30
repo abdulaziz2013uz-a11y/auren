@@ -1,0 +1,146 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f3ec">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317150f'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' fill='%23c9b08a' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+    <title>{% block title %}LUXORA — Modern luxury, made to last{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}LUXORA is a premium fashion house creating considered pieces in natural fibres — ready-to-wear, leather goods and fine jewellery.{% endblock %}">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:site_name" content="LUXORA">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="LUXORA — Modern luxury, made to last">
+    <meta property="og:description" content="A premium fashion house creating considered pieces in natural fibres — ready-to-wear, leather goods and fine jewellery.">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'luxora/images/hero.jpg' %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'luxora/css/luxora.css' %}">
+    <script src="{% static 'luxora/js/luxora.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="demo-bar">
+        <div class="shell demo-bar-inner">
+            <a class="demo-back" href="{% url 'project_detail' 'luxora-premium-ecommerce' %}#live-demo">
+                <span aria-hidden="true">←</span> AUREN DEMO · LUXORA
+            </a>
+            <p class="demo-note">A live demonstration store built by AUREN.</p>
+            <a class="demo-call" href="tel:{{ nexora.phone_tel }}">Order a store like this · {{ nexora.phone }}</a>
+        </div>
+    </div>
+
+    <div class="announcement">
+        <p>Complimentary delivery over $300 · Cash on delivery · 14-day returns</p>
+    </div>
+
+    <header class="site-head" id="siteHead">
+        <div class="shell head-inner">
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav" data-nav-toggle>
+                <span></span><span></span>
+            </button>
+            <a class="wordmark" href="{% url 'luxora:home' %}" aria-label="LUXORA home">LUXORA<span>.</span></a>
+            <nav class="primary-nav" aria-label="Main navigation">
+                <a href="{% url 'luxora:shop' %}">Shop all</a>
+                {% for category in lux_categories %}
+                    <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+                {% endfor %}
+                <a href="{% url 'luxora:shop' %}?availability=on_sale">The edit</a>
+                <a href="{% url 'luxora:contact' %}">Client care</a>
+            </nav>
+            <div class="head-actions">
+                <form class="head-search" action="{% url 'luxora:shop' %}" method="get" role="search">
+                    <label class="sr-only" for="headSearch">Search the collection</label>
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                    <input id="headSearch" type="search" name="q" placeholder="Search" value="{{ request.GET.q|default:'' }}">
+                </form>
+                <a class="head-icon" href="{% if user.is_authenticated %}{% url 'luxora:account' %}{% else %}{% url 'luxora:login' %}{% endif %}" aria-label="{% if user.is_authenticated %}Your account{% else %}Sign in{% endif %}">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>
+                </a>
+                <a class="head-icon head-cart" href="{% url 'luxora:cart' %}" aria-label="Shopping bag">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
+                    <span class="cart-count" {% if not lux_cart_count %}hidden{% endif %}>{{ lux_cart_count }}</span>
+                </a>
+            </div>
+        </div>
+        <div class="mobile-nav" id="mobileNav" hidden>
+            <nav class="shell" aria-label="Mobile navigation">
+                <a href="{% url 'luxora:shop' %}">Shop all</a>
+                {% for category in lux_categories %}
+                    <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+                {% endfor %}
+                <a href="{% url 'luxora:contact' %}">Client care</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'luxora:account' %}">My account</a>
+                    <a href="{% url 'luxora:order_history' %}">Order history</a>
+                    {% if user.is_staff %}<a href="{% url 'luxora:dashboard' %}">Store dashboard</a>{% endif %}
+                {% else %}
+                    <a href="{% url 'luxora:login' %}">Sign in</a>
+                    <a href="{% url 'luxora:register' %}">Create account</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="shell messages" role="status" aria-live="polite">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags|default:'info' }}">
+                    <span>{{ message }}</span>
+                    <button type="button" aria-label="Dismiss" data-dismiss>×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-foot">
+        <div class="shell foot-grid">
+            <div class="foot-brand">
+                <span class="wordmark wordmark-light">LUXORA<span>.</span></span>
+                <p>Modern luxury in natural fibres. Designed in Tashkent, delivered worldwide.</p>
+                <div class="foot-actions">
+                    <a class="foot-call" href="tel:{{ nexora.phone_tel }}">Call AUREN</a>
+                    <a class="foot-link" href="{% url 'project_list' %}">More demos ↗</a>
+                </div>
+            </div>
+            <div class="foot-col">
+                <h2>Shop</h2>
+                <ul>
+                    <li><a href="{% url 'luxora:shop' %}">All pieces</a></li>
+                    {% for category in lux_categories %}
+                        <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="foot-col">
+                <h2>Service</h2>
+                <ul>
+                    <li><a href="{% url 'luxora:cart' %}">Shopping bag</a></li>
+                    <li><a href="{% url 'luxora:order_history' %}">Order history</a></li>
+                    <li><a href="{% url 'luxora:account' %}">My account</a></li>
+                    <li><a href="{% url 'luxora:contact' %}">Client care</a></li>
+                </ul>
+            </div>
+            <div class="foot-col foot-contact">
+                <h2>Atelier</h2>
+                <p>Flagship: 12 Amir Temur Avenue, Tashkent</p>
+                <p><a href="mailto:{{ nexora.email }}">{{ nexora.email }}</a></p>
+                <p>Mon – Sat, 10:00 – 20:00</p>
+            </div>
+        </div>
+        <div class="shell foot-bottom">
+            <span>© 2026 LUXORA — a AUREN demonstration website.</span>
+            <span>Cash on delivery · Secure checkout</span>
+        </div>
+    </footer>
+</body>
+</html>

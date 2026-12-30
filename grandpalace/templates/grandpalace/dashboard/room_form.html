@@ -1,0 +1,38 @@
+{% extends "grandpalace/dashboard/base.html" %}
+
+{% block title %}{% if room_type %}Edit {{ room_type.name }}{% else %}New room type{% endif %} — GRAND PALACE{% endblock %}
+{% block dash_active %}rooms{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div>
+        <p class="eyebrow dark"><a href="{% url 'grandpalace:dashboard_rooms' %}">Rooms</a> / {% if room_type %}{{ room_type.name }}{% else %}New{% endif %}</p>
+        <h2>{% if room_type %}Edit room type{% else %}Add room type{% endif %}</h2>
+    </div>
+</header>
+
+<form class="dash-form" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field-row">
+        <div class="field"><label for="{{ form.name.id_for_label }}">Name</label>{{ form.name }}{% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+        <div class="field"><label for="{{ form.price_per_night.id_for_label }}">Rate per night ($)</label>{{ form.price_per_night }}{% for error in form.price_per_night.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    </div>
+    <div class="field"><label for="{{ form.tagline.id_for_label }}">Tagline</label>{{ form.tagline }}{% for error in form.tagline.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field-row">
+        <div class="field"><label for="{{ form.size_sqm.id_for_label }}">Size (m²)</label>{{ form.size_sqm }}</div>
+        <div class="field"><label for="{{ form.max_guests.id_for_label }}">Max guests</label>{{ form.max_guests }}</div>
+    </div>
+    <div class="field-row">
+        <div class="field"><label for="{{ form.bed_type.id_for_label }}">Bed type</label>{{ form.bed_type }}</div>
+        <div class="field"><label for="{{ form.view.id_for_label }}">View</label>{{ form.view }}</div>
+    </div>
+    <div class="field"><label for="{{ form.facilities.id_for_label }}">Facilities</label>{{ form.facilities }}</div>
+    <div class="field-row">
+        <div class="field"><label for="{{ form.display_order.id_for_label }}">Display order</label>{{ form.display_order }}</div>
+        <label class="check">{{ form.is_active }} <span>Bookable on the website</span></label>
+    </div>
+    <button class="btn btn-brass" type="submit">{% if room_type %}Save changes{% else %}Create room type{% endif %}</button>
+</form>
+{% endblock %}

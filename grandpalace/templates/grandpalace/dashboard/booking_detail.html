@@ -1,0 +1,55 @@
+{% extends "grandpalace/dashboard/base.html" %}
+
+{% block title %}Booking {{ booking.reference }} — GRAND PALACE{% endblock %}
+{% block dash_active %}bookings{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div>
+        <p class="eyebrow dark"><a href="{% url 'grandpalace:dashboard_bookings' %}">Bookings</a> / {{ booking.reference }}</p>
+        <h2>{{ booking.full_name }}</h2>
+    </div>
+    <span class="status status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+</header>
+
+<div class="dash-columns">
+    <section class="panel">
+        <header class="panel-head"><h3>Stay</h3></header>
+        <dl class="detail-grid">
+            <div><dt>Room type</dt><dd>{{ booking.room_type.name }}</dd></div>
+            <div><dt>Room</dt><dd>{% if booking.room %}Room {{ booking.room.number }}{% else %}Unassigned{% endif %}</dd></div>
+            <div><dt>Check-in</dt><dd>{{ booking.check_in|date:"j F Y" }}</dd></div>
+            <div><dt>Check-out</dt><dd>{{ booking.check_out|date:"j F Y" }}</dd></div>
+            <div><dt>Nights</dt><dd>{{ booking.nights }}</dd></div>
+            <div><dt>Guests</dt><dd>{{ booking.adults }} adults, {{ booking.children }} children</dd></div>
+            <div><dt>Nightly rate</dt><dd>${{ booking.nightly_rate|floatformat:2 }}</dd></div>
+            <div><dt>Total</dt><dd>${{ booking.total_price|floatformat:2 }}</dd></div>
+            <div><dt>Booked</dt><dd>{{ booking.created_at|date:"j M Y H:i" }}</dd></div>
+        </dl>
+        {% if booking.special_requests %}
+            <div class="panel-note-block"><p class="eyebrow dark">Requests</p><p>{{ booking.special_requests }}</p></div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <header class="panel-head"><h3>Status</h3></header>
+        <form method="post" action="{% url 'grandpalace:dashboard_booking_status' booking.reference %}" class="dash-status-form">
+            {% csrf_token %}
+            <label for="{{ form.status.id_for_label }}">Update booking</label>
+            {{ form.status }}
+            <button class="btn btn-brass btn-block" type="submit">Save status</button>
+        </form>
+        <p class="panel-note">Checking in a booking requires an assigned room without overlapping dates.</p>
+    </section>
+</div>
+
+<section class="panel">
+    <header class="panel-head"><h3>Guest</h3></header>
+    <dl class="detail-grid">
+        <div><dt>Name</dt><dd>{{ booking.full_name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ booking.email }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ booking.phone }}</dd></div>
+        <div><dt>Country</dt><dd>{{ booking.country|default:"—" }}</dd></div>
+    </dl>
+</section>
+{% endblock %}

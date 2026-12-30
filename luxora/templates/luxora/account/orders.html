@@ -1,0 +1,42 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}Order history — LUXORA{% endblock %}
+{% block body_class %}page-orders{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+    <div class="shell">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="{% url 'luxora:account' %}">Account</a><span aria-hidden="true">/</span><span>Order history</span>
+        </nav>
+        <h1>Order history</h1>
+    </div>
+</section>
+
+<div class="shell">
+    {% if orders %}
+        <div class="order-list">
+            {% for order in orders %}
+                <a class="order-row" href="{{ order.get_absolute_url }}">
+                    <div>
+                        <strong>{{ order.number }}</strong>
+                        <span>{{ order.created_at|date:"j F Y" }} · {{ order.item_count }} item{{ order.item_count|pluralize }}</span>
+                    </div>
+                    <div class="order-row-meta">
+                        <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+                        <strong>${{ order.total|floatformat:2 }}</strong>
+                        <span aria-hidden="true">→</span>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="overline">No orders yet</p>
+            <h2>Your order history is empty.</h2>
+            <p>Once you place an order it will appear here with live tracking.</p>
+            <a class="btn btn-dark" href="{% url 'luxora:shop' %}">Shop the collection</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

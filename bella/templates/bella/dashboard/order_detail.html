@@ -1,0 +1,50 @@
+{% extends "bella/dashboard/base.html" %}
+
+{% block title %}Order {{ order.number }} — BELLA dashboard{% endblock %}
+{% block dash_active %}orders{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div><p class="kicker"><a href="{% url 'bella:dashboard_orders' %}">Orders</a> / {{ order.number }}</p><h2>{{ order.get_service_display }}</h2></div>
+    <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+</header>
+
+<div class="dash-columns">
+    <section class="panel">
+        <header class="panel-head"><h3>Items</h3></header>
+        <ul class="panel-list panel-list-plain">
+            {% for item in order.items.all %}
+                <li><span><strong>{{ item.item_name }}</strong><small>× {{ item.quantity }}</small></span><span>${{ item.line_total|floatformat:2 }}</span></li>
+            {% endfor %}
+        </ul>
+        <dl class="order-totals">
+            <div><dt>Subtotal</dt><dd>${{ order.subtotal|floatformat:2 }}</dd></div>
+            <div><dt>Delivery</dt><dd>${{ order.delivery_fee|floatformat:2 }}</dd></div>
+            <div class="summary-total"><dt>Total</dt><dd>${{ order.total|floatformat:2 }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="panel">
+        <header class="panel-head"><h3>Kitchen status</h3></header>
+        <form method="post" action="{% url 'bella:dashboard_order_status' order.number %}" class="dash-status-form">
+            {% csrf_token %}
+            <label for="{{ form.status.id_for_label }}">Update order</label>
+            {{ form.status }}
+            <button class="btn btn-wine btn-block" type="submit">Save</button>
+        </form>
+        <p class="panel-note">Guests see this status on their order page.</p>
+    </section>
+</div>
+
+<section class="panel">
+    <header class="panel-head"><h3>Guest</h3></header>
+    <dl class="detail-grid">
+        <div><dt>Name</dt><dd>{{ order.full_name }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ order.phone }}</dd></div>
+        <div><dt>Email</dt><dd>{{ order.email }}</dd></div>
+        <div><dt>Requested for</dt><dd>{{ order.requested_for|time:"H:i"|default:"—" }}</dd></div>
+        <div><dt>Address</dt><dd>{{ order.address|default:"Collection" }}</dd></div>
+        <div><dt>Notes</dt><dd>{{ order.notes|default:"—" }}</dd></div>
+    </dl>
+</section>
+{% endblock %}

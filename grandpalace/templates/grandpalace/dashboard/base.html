@@ -1,0 +1,68 @@
+{% extends "grandpalace/base.html" %}
+
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-shell">
+    <aside class="dash-side" aria-label="GRAND PALACE front desk dashboard">
+        <a class="dash-brand" href="{% url 'grandpalace:dashboard' %}">
+            <span class="dash-brand-mark" aria-hidden="true">◆</span>
+            <span class="dash-brand-text"><strong>GRAND PALACE</strong><small>Front desk console</small></span>
+        </a>
+
+        <div class="dash-side-group">
+            <p class="dash-side-label">Front desk</p>
+            <nav class="dash-nav-list">
+                <a class="{% if dash_active == 'home' %}is-active{% endif %}" href="{% url 'grandpalace:dashboard' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span>Overview</span>
+                </a>
+                <a class="{% if dash_active == 'bookings' %}is-active{% endif %}" href="{% url 'grandpalace:dashboard_bookings' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/><path d="m9 16 2 2 4-4"/></svg>
+                    <span>Bookings</span>
+                </a>
+                <a class="{% if dash_active == 'rooms' %}is-active{% endif %}" href="{% url 'grandpalace:dashboard_rooms' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 18v2M21 18v2M5 9V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 15h18"/></svg>
+                    <span>Rooms &amp; rates</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="dash-side-card">
+            <p class="dash-side-label">Hotel</p>
+            <a class="dash-side-link" href="{% url 'grandpalace:home' %}" target="_blank" rel="noopener">Open hotel website <span aria-hidden="true">↗</span></a>
+            <a class="dash-side-link dash-side-muted" href="{% url 'project_detail' 'grand-palace-hotel' %}">Case study <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="dash-user">
+            <span class="dash-avatar" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</span>
+            <span class="dash-user-meta">
+                <strong>{{ request.user.get_username }}</strong>
+                <small>{% if request.user.is_superuser %}Administrator{% else %}Front desk staff{% endif %}</small>
+            </span>
+            <form method="post" action="{% url 'grandpalace:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dash-logout" aria-label="Sign out" title="Sign out">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="dash-content">
+        <header class="dash-topbar">
+            <div class="dash-topbar-title">
+                <span class="dash-live-dot" aria-hidden="true"></span>
+                <span>Front desk console</span>
+                <small>/ {{ dash_active|default:"home"|capfirst }}</small>
+            </div>
+            <div class="dash-topbar-actions">
+                <a class="dash-top-ghost" href="{% url 'grandpalace:home' %}" target="_blank" rel="noopener">View hotel <span aria-hidden="true">↗</span></a>
+            </div>
+        </header>
+        <div class="dash-main">
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

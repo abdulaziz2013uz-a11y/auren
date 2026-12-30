@@ -1,0 +1,146 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} — AUREN STUDIO{% endblock %}
+{% block meta_description %}{{ product.short_description }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }} — AUREN STUDIO{% endblock %}
+{% block og_description %}{{ product.short_description }}{% endblock %}
+{% block og_image %}{% if product.cover_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ product.cover_image.url }}">{% endif %}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "{{ product.name|escapejs }}",
+    "description": "{{ product.short_description|escapejs }}",
+    "sku": "{{ product.sku|escapejs }}",
+    "category": "{{ product.category.name|escapejs }}",
+    "offers": {
+        "@type": "Offer",
+        "price": "{{ product.price }}",
+        "priceCurrency": "USD",
+        "availability": "{% if product.is_in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+    }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="shell">
+    <nav class="breadcrumbs breadcrumbs-padded" aria-label="Breadcrumb">
+        <a href="{% url 'store:home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'store:product_list' %}">Shop</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ product.name }}</span>
+    </nav>
+</div>
+
+<section class="shell product-detail">
+    <div class="gallery">
+        <div class="gallery-main" id="galleryMain">
+            {% with first=gallery.0 %}
+                {% if first %}
+                    <img id="galleryImage" src="{{ first.image.url }}" alt="{{ first.alt_text }}">
+                {% else %}
+                    <div class="product-fallback product-fallback-large">{{ product.name|slice:":1" }}</div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        {% if gallery|length > 1 %}
+            <div class="gallery-thumbs" role="group" aria-label="Product images">
+                {% for item in gallery %}
+                    <button type="button" class="gallery-thumb{% if forloop.first %} is-active{% endif %}" data-gallery-src="{{ item.image.url }}" data-gallery-alt="{{ item.alt_text }}" aria-label="View image {{ forloop.counter }}">
+                        <img src="{{ item.image.url }}" alt="" loading="lazy">
+                    </button>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="product-info">
+        <p class="eyebrow">{{ product.category.name }} · {{ product.sku }}</p>
+        <h1>{{ product.name }}</h1>
+        <p class="product-tagline product-tagline-large">{{ product.short_description }}</p>
+
+        <div class="detail-price">
+            <span class="price-now price-large">${{ product.price }}</span>
+            {% if product.has_discount %}
+                <span class="price-was">${{ product.compare_at_price }}</span>
+                <span class="badge badge-sale">Save {{ product.discount_percent }}%</span>
+            {% endif %}
+        </div>
+
+        <p class="stock-line {% if not product.is_in_stock %}stock-out{% elif product.is_low_stock %}stock-low{% endif %}">
+            {% if product.is_in_stock %}
+                <span class="stock-dot" aria-hidden="true"></span>
+                In stock{% if product.is_low_stock %} — only {{ product.stock }} remaining{% else %} — ready to dispatch{% endif %}
+            {% else %}
+                Currently sold out
+            {% endif %}
+        </p>
+
+        {% if product.is_in_stock %}
+            <form class="add-form" action="{% url 'store:cart_add' %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ product.pk }}">
+                <div class="quantity-stepper" data-quantity>
+                    <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+                    <label class="sr-only" for="detailQuantity">Quantity</label>
+                    <input id="detailQuantity" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" step="1">
+                    <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+                </div>
+                <button class="button button-dark button-wide" type="submit">Add to bag <span aria-hidden="true">→</span></button>
+            </form>
+        {% else %}
+            <button class="button button-dark button-wide" type="button" disabled>Sold out</button>
+        {% endif %}
+
+        <div class="detail-assurances">
+            <span>Complimentary shipping over $150</span>
+            <span>Cash on delivery</span>
+            <span>14-day returns</span>
+        </div>
+
+        <details class="detail-accordion" open>
+            <summary>Description</summary>
+            <div class="rich-text">{{ product.description|linebreaks }}</div>
+        </details>
+        <details class="detail-accordion">
+            <summary>Delivery &amp; returns</summary>
+            <div class="rich-text">
+                <p>Orders on in-stock pieces are dispatched within 24 hours. Complimentary shipping applies to orders over $150; otherwise a flat $9.90 delivery fee is added at checkout.</p>
+                <p>Cash on delivery is the active payment method for this store. Unworn pieces may be returned within 14 days of delivery.</p>
+            </div>
+        </details>
+        <details class="detail-accordion">
+            <summary>Care</summary>
+            <div class="rich-text">
+                <p>Store away from direct sunlight and clean with a soft, dry cloth. Leather goods should be conditioned occasionally and kept dry.</p>
+            </div>
+        </details>
+    </div>
+</section>
+
+{% if related_products %}
+<section class="section section-tint">
+    <div class="shell">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Continue exploring</p>
+                <h2>You may also like</h2>
+            </div>
+        </div>
+        <div class="product-grid product-grid-four">
+            {% for product in related_products %}
+                {% include "store/includes/product_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+

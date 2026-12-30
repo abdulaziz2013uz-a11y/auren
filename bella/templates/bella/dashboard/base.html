@@ -1,0 +1,72 @@
+{% extends "bella/base.html" %}
+
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-shell">
+    <aside class="dash-side" aria-label="BELLA dining room dashboard">
+        <a class="dash-brand" href="{% url 'bella:dashboard' %}">
+            <span class="dash-brand-mark">B</span>
+            <span class="dash-brand-text"><strong>BELLA</strong><small>Dining room console</small></span>
+        </a>
+
+        <div class="dash-side-group">
+            <p class="dash-side-label">Service</p>
+            <nav class="dash-nav-list">
+                <a class="{% if dash_active == 'home' %}is-active{% endif %}" href="{% url 'bella:dashboard' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span>Overview</span>
+                </a>
+                <a class="{% if dash_active == 'orders' %}is-active{% endif %}" href="{% url 'bella:dashboard_orders' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l1 4H5l1-4Z"/><path d="M5 7v13h14V7"/><path d="M9 11h6"/></svg>
+                    <span>Orders</span>
+                </a>
+                <a class="{% if dash_active == 'reservations' %}is-active{% endif %}" href="{% url 'bella:dashboard_reservations' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+                    <span>Reservations</span>
+                </a>
+                <a class="{% if dash_active == 'menu' %}is-active{% endif %}" href="{% url 'bella:dashboard_menu' %}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v8a3 3 0 0 0 6 0V3"/><path d="M8 11v10"/><path d="M17 3c-1.7 2-2.5 4.2-2.5 7 0 1.7.8 2.7 2.5 2.7V21"/></svg>
+                    <span>Menu</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="dash-side-card">
+            <p class="dash-side-label">Restaurant</p>
+            <a class="dash-side-link" href="{% url 'bella:home' %}" target="_blank" rel="noopener">Open restaurant site <span aria-hidden="true">↗</span></a>
+            <a class="dash-side-link dash-side-muted" href="{% url 'project_detail' 'bella-ristorante' %}">Case study <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="dash-user">
+            <span class="dash-avatar" aria-hidden="true">{{ request.user.get_username|slice:":1"|upper }}</span>
+            <span class="dash-user-meta">
+                <strong>{{ request.user.get_username }}</strong>
+                <small>{% if request.user.is_superuser %}Administrator{% else %}Dining room staff{% endif %}</small>
+            </span>
+            <form method="post" action="{% url 'bella:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dash-logout" aria-label="Sign out" title="Sign out">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="dash-content">
+        <header class="dash-topbar">
+            <div class="dash-topbar-title">
+                <span class="dash-live-dot" aria-hidden="true"></span>
+                <span>Dining room console</span>
+                <small>/ {{ dash_active|default:"home"|capfirst }}</small>
+            </div>
+            <div class="dash-topbar-actions">
+                <a class="dash-top-ghost" href="{% url 'bella:home' %}" target="_blank" rel="noopener">View restaurant <span aria-hidden="true">↗</span></a>
+            </div>
+        </header>
+        <div class="dash-main">
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

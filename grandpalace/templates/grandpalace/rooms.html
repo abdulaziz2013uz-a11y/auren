@@ -1,0 +1,36 @@
+{% extends "grandpalace/base.html" %}
+
+{% block title %}Rooms &amp; suites — GRAND PALACE{% endblock %}
+{% block body_class %}page-rooms{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="shell">
+        <p class="eyebrow">Accommodation</p>
+        <h1>Rooms &amp; suites</h1>
+        <p class="page-copy">Four categories, from courtyard rooms to the Palace Suite. Rates include breakfast, spa access and airport transfer.</p>
+    </div>
+</section>
+
+<div class="shell rooms-toolbar">
+    <form method="get" class="guests-filter">
+        <label for="guests">Guests</label>
+        <select id="guests" name="guests" data-auto-submit>
+            <option value="">Any</option>
+            {% for number in "12345678"|make_list %}
+                <option value="{{ number }}" {% if guests == number %}selected{% endif %}>{{ number }} guest{{ number|add:"0"|pluralize }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button class="btn btn-brass" type="submit">Filter</button></noscript>
+    </form>
+    <p>{{ room_types|length }} categor{{ room_types|length|pluralize:"y,ies" }}</p>
+</div>
+
+<div class="shell room-grid room-grid-large">
+    {% for room_type in room_types %}
+        {% include "grandpalace/includes/room_card.html" %}
+    {% empty %}
+        <p class="empty-copy">No rooms match that guest count.</p>
+    {% endfor %}
+</div>
+{% endblock %}

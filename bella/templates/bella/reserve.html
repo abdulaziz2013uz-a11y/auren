@@ -1,0 +1,89 @@
+{% extends "bella/base.html" %}
+
+{% block title %}Reserve a table — BELLA Ristorante{% endblock %}
+{% block body_class %}page-reserve{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="shell">
+        <nav class="crumbs"><a href="{% url 'bella:home' %}">Home</a><span>/</span><span>Reservations</span></nav>
+        <p class="kicker">Prenotazione</p>
+        <h1>Reserve a table</h1>
+        <p class="page-copy">We seat guests from 12:00 to 22:00, Tuesday to Sunday. Your request is confirmed by phone — we hold your table for fifteen minutes.</p>
+    </div>
+</section>
+
+<div class="shell reserve-layout">
+    <form class="reserve-form" method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.full_name.id_for_label }}">Full name</label>
+                {{ form.full_name }}
+                {% for error in form.full_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.phone.id_for_label }}">Phone</label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.date.id_for_label }}">Date</label>
+                {{ form.date }}
+                {% for error in form.date.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.time.id_for_label }}">Time</label>
+                {{ form.time }}
+                {% for error in form.time.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.guests.id_for_label }}">Guests</label>
+                {{ form.guests }}
+                {% for error in form.guests.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.occasion.id_for_label }}">Occasion <span>(optional)</span></label>
+                {{ form.occasion }}
+                {% for error in form.occasion.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.notes.id_for_label }}">Notes <span>(optional)</span></label>
+            {{ form.notes }}
+            {% for error in form.notes.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="btn btn-wine btn-block" type="submit">Request reservation</button>
+        <p class="reserve-note">Your table is not confirmed until the restaurant calls you.</p>
+    </form>
+
+    <aside class="reserve-aside">
+        <h2>Good to know</h2>
+        <ul>
+            <li>Parties of 8 or more: please call.</li>
+            <li>We hold tables for 15 minutes.</li>
+            <li>Four walk-in tables are kept each evening.</li>
+            <li>Allergies are handled by the kitchen.</li>
+        </ul>
+        <div class="aside-card">
+            <p class="kicker">Prefer to call?</p>
+            <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+            <p>Answered from 10:00.</p>
+        </div>
+        <div class="aside-card">
+            <p class="kicker">Already requested?</p>
+            <a href="{% url 'bella:account' %}">See your reservations →</a>
+        </div>
+    </aside>
+</div>
+{% endblock %}

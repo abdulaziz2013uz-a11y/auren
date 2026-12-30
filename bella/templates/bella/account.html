@@ -1,0 +1,49 @@
+{% extends "bella/base.html" %}
+
+{% block title %}My bookings — BELLA Ristorante{% endblock %}
+{% block body_class %}page-account{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+    <div class="shell">
+        <p class="kicker">Your visits</p>
+        <h1>My bookings</h1>
+        <p class="page-copy">Orders and reservations made from this browser.</p>
+    </div>
+</section>
+
+<div class="shell account-layout">
+    <section>
+        <h2 class="block-title">Orders</h2>
+        {% if orders %}
+            <div class="account-list">
+                {% for order in orders %}
+                    <a href="{{ order.get_absolute_url }}">
+                        <span><strong>{{ order.number }}</strong><small>{{ order.created_at|date:"j F Y" }} · {{ order.item_count }} item{{ order.item_count|pluralize }}</small></span>
+                        <span class="status status-{{ order.status }}">{{ order.get_status_display }}</span>
+                        <strong>${{ order.total|floatformat:2 }}</strong>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-copy">No orders from this browser yet.</p>
+        {% endif %}
+    </section>
+
+    <section>
+        <h2 class="block-title">Reservations</h2>
+        {% if reservations %}
+            <div class="account-list">
+                {% for reservation in reservations %}
+                    <a href="{% url 'bella:reservation_detail' reservation.reference %}">
+                        <span><strong>{{ reservation.reference }}</strong><small>{{ reservation.date|date:"j F Y" }} at {{ reservation.time|time:"H:i" }} · {{ reservation.guests }} guests</small></span>
+                        <span class="status status-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-copy">No reservations from this browser yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

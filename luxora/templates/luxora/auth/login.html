@@ -1,0 +1,36 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}Sign in — LUXORA{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-card">
+        <p class="overline">Welcome back</p>
+        <h1>Sign in</h1>
+        <p class="auth-copy">Access your orders, saved details and the private collection preview.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            <button class="btn btn-dark btn-block" type="submit">Sign in</button>
+        </form>
+        <p class="auth-switch">New to LUXORA? <a href="{% url 'luxora:register' %}">Create an account</a></p>
+    </div>
+    <div class="auth-aside">
+        <h2>A private atelier.</h2>
+        <p>Members receive early access to limited runs, alteration appointments and personal styling.</p>
+        <a class="btn btn-ghost" href="{% url 'luxora:shop' %}">Browse the collection</a>
+    </div>
+</div>
+{% endblock %}

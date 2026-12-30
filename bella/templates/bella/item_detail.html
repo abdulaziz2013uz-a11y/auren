@@ -1,0 +1,58 @@
+{% extends "bella/base.html" %}
+
+{% block title %}{{ item.name }} — BELLA Ristorante{% endblock %}
+{% block meta_description %}{{ item.short_description }}{% endblock %}
+{% block body_class %}page-item{% endblock %}
+
+{% block content %}
+<div class="shell">
+    <nav class="crumbs"><a href="{% url 'bella:home' %}">Home</a><span>/</span><a href="{{ item.category.get_absolute_url }}">{{ item.category.name }}</a><span>/</span><span>{{ item.name }}</span></nav>
+
+    <div class="item-layout">
+        <div class="item-media">
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}">
+            {% else %}
+                <span class="item-fallback" aria-hidden="true">{{ item.name|slice:":1" }}</span>
+            {% endif %}
+        </div>
+        <div class="item-info">
+            <p class="kicker">{{ item.category.name }}</p>
+            <h1>{{ item.name }}</h1>
+            <p class="item-price">${{ item.price|floatformat:2 }}</p>
+            <p class="item-lead">{{ item.short_description }}</p>
+            <div class="item-badges">
+                {% if item.is_vegetarian %}<span class="badge badge-green">Vegetarian</span>{% endif %}
+                {% if item.is_spicy %}<span class="badge badge-hot">Spicy</span>{% endif %}
+                <span class="badge">Made to order</span>
+            </div>
+            <div class="item-copy">{{ item.description|linebreaks }}</div>
+            {% if item.allergen_list %}
+                <p class="allergens"><strong>Allergens:</strong> {{ item.allergens }}</p>
+            {% endif %}
+            <form class="item-form" method="post" action="{% url 'bella:cart_add' %}">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ item.pk }}">
+                <div class="qty">
+                    <label for="quantity">Quantity</label>
+                    <input id="quantity" type="number" name="quantity" value="1" min="1" max="20" inputmode="numeric">
+                </div>
+                <button class="btn btn-wine" type="submit">Add to order</button>
+                <a class="btn btn-outline" href="{% url 'bella:reserve' %}">Reserve a table</a>
+            </form>
+            <p class="kitchen-note">Delivery across central Tashkent · free over $60. Collection from 18 Shota Rustaveli Street.</p>
+        </div>
+    </div>
+
+    {% if related %}
+        <section class="section related">
+            <header class="section-head"><div><p class="kicker">From the same section</p><h2>You might also like</h2></div></header>
+            <div class="dish-grid dish-grid-menu">
+                {% for item in related %}
+                    {% include "bella/includes/item_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

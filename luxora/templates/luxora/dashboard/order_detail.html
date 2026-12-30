@@ -1,0 +1,58 @@
+{% extends "luxora/dashboard/base.html" %}
+
+{% block title %}Order {{ order.number }} — LUXORA dashboard{% endblock %}
+{% block dash_active %}orders{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div>
+        <p class="overline"><a href="{% url 'luxora:dashboard_orders' %}">Orders</a> / {{ order.number }}</p>
+        <h2>{{ order.number }}</h2>
+    </div>
+    <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+</header>
+
+<div class="dash-columns">
+    <section class="panel">
+        <header class="panel-head"><h3>Items</h3></header>
+        <ul class="panel-list panel-list-plain">
+            {% for item in order.items.all %}
+                <li>
+                    <span><strong>{{ item.product_name }}</strong><small>{{ item.sku }}{% if item.size %} · {{ item.size }}{% endif %} · × {{ item.quantity }}</small></span>
+                    <span class="panel-amount">${{ item.line_total|floatformat:2 }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <dl class="order-totals">
+            <div><dt>Subtotal</dt><dd>${{ order.subtotal|floatformat:2 }}</dd></div>
+            <div><dt>Delivery</dt><dd>${{ order.shipping_fee|floatformat:2 }}</dd></div>
+            <div class="summary-total"><dt>Total</dt><dd>${{ order.total|floatformat:2 }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="panel">
+        <header class="panel-head"><h3>Fulfilment</h3></header>
+        <form method="post" action="{% url 'luxora:dashboard_order_status' order.number %}" class="dash-status-form">
+            {% csrf_token %}
+            <label for="{{ status_form.status.id_for_label }}">Update status</label>
+            {{ status_form.status }}
+            <button class="btn btn-dark btn-block" type="submit">Save status</button>
+        </form>
+        <p class="panel-note">Customers see this status on their tracking page.</p>
+    </section>
+</div>
+
+<section class="panel">
+    <header class="panel-head"><h3>Customer &amp; delivery</h3></header>
+    <dl class="detail-grid">
+        <div><dt>Name</dt><dd>{{ order.full_name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ order.email }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ order.phone }}</dd></div>
+        <div><dt>City</dt><dd>{{ order.city|default:"—" }}</dd></div>
+        <div><dt>Address</dt><dd>{{ order.address }}</dd></div>
+        <div><dt>Notes</dt><dd>{{ order.notes|default:"—" }}</dd></div>
+        <div><dt>Payment</dt><dd>Cash on delivery</dd></div>
+        <div><dt>Placed</dt><dd>{{ order.created_at|date:"j F Y, H:i" }}</dd></div>
+    </dl>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "orders/base.html" %}
+
+{% block page_name %}legal{% endblock %}
+{% block title %}Privacy Policy — AUREN{% endblock %}
+{% block meta_description %}How AUREN collects, uses and protects the information you send through the project enquiry form.{% endblock %}
+{% block og_title %}Privacy Policy — AUREN{% endblock %}
+{% block og_description %}How AUREN handles the information you submit through the project enquiry form.{% endblock %}
+{% block body_class %}page-legal{% endblock %}
+
+{% block content %}
+    <section class="page-hero">
+        <div class="hero-grid-lines" aria-hidden="true"></div>
+        <div class="hero-halo hero-halo-one" aria-hidden="true"></div>
+        <div class="container">
+            <p class="eyebrow reveal"><span class="eyebrow-mark"></span> Legal</p>
+            <h1 class="reveal">Privacy <em>Policy.</em></h1>
+            <div class="page-hero-footer reveal">
+                <p>This policy explains what AUREN does with the information you send through the project enquiry form.</p>
+                <span class="page-hero-count">Last updated: December 2026</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container legal-layout">
+            <article class="legal-body">
+                <h2>Information you provide</h2>
+                <p>When you submit the project enquiry form, AUREN stores the details you enter: your name, company name, email address, phone number, selected service, package and budget range, project description and additional requirements.</p>
+
+                <h2>How we use it</h2>
+                <p>We use this information only to understand your request and to reply about your project. We do not sell your information or use it for unrelated marketing.</p>
+
+                <h2>Storage and sharing</h2>
+                <p>Enquiries are stored in the AUREN database and sent to the AUREN team through a private Telegram notification. This notification exists so the team can respond quickly. Access is limited to the people who manage project enquiries.</p>
+
+                <h2>AI assistant</h2>
+                <p>When the AUREN AI assistant is enabled, the messages you send to it are processed by the configured AI provider so it can reply. Do not send sensitive personal or financial information to the assistant. For a tailored quote, use the project enquiry form.</p>
+
+                <h2>Retention and your rights</h2>
+                <p>Enquiries are kept for as long as needed to handle your request and any project that follows. You can ask us to correct or delete the information you sent by writing to the contact email on this website.</p>
+
+                <h2>Cookies and local storage</h2>
+                <p>The website stores your language and theme choice in your browser so your selection is kept. The site does not use advertising cookies.</p>
+
+                <p class="legal-back"><a class="button button-outline" href="{% url 'home' %}#contact">Return to the enquiry form</a></p>
+            </article>
+        </div>
+    </section>
+{% endblock %}

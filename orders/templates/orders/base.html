@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" data-language="uz" data-theme="dark" data-ui-ready="false" data-page="{% block page_name %}site{% endblock %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090B">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308090B'/%3E%3Cpath d='M32 12 48 50h-7.4l-3.1-8H26.5l-3.1 8H16L32 12Zm0 12.6L29.4 36h5.2L32 24.6Z' fill='%23C6A66B'/%3E%3C/svg%3E">
+    <title>{% block title %}AUREN — Engineering The Digital Future{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}AUREN is a digital engineering company. We architect and engineer premium websites, enterprise platforms, e-commerce systems, AI solutions and business automation.{% endblock %}">
+    <link rel="canonical" href="{% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
+    <meta property="og:site_name" content="AUREN">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}AUREN — Engineering The Digital Future{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}We architect and engineer exceptional digital ecosystems that move businesses forward.{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}">
+    {% block og_image %}{% endblock %}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}AUREN — Engineering The Digital Future{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Premium digital engineering, custom software and intelligent business platforms.{% endblock %}">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            root.classList.add("js");
+            try {
+                const language = localStorage.getItem("auren-language") || localStorage.getItem("nexora-language");
+                const theme = localStorage.getItem("auren-theme") || localStorage.getItem("nexora-theme");
+                if (language === "uz" || language === "en") root.dataset.language = language;
+                if (theme === "dark" || theme === "light") root.dataset.theme = theme;
+            } catch (error) {
+                root.dataset.language = "uz";
+                root.dataset.theme = "dark";
+            }
+            root.lang = root.dataset.language === "uz" ? "uz" : "en";
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'orders/css/site.css' %}">
+    <script src="{% static 'orders/js/site-ui.js' %}" defer></script>
+    <script src="{% static 'orders/js/site.js' %}" defer></script>
+    {% block structured_data %}
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "ProfessionalService",
+            "name": "AUREN",
+            "slogan": "Engineering The Digital Future.",
+            "description": "AUREN is a digital engineering company. We architect and engineer exceptional digital ecosystems: premium websites, enterprise platforms, e-commerce, AI solutions and business automation.",
+            "email": "{{ auren.email|escapejs }}",
+            "areaServed": "Worldwide",
+            "knowsAbout": ["Digital engineering", "UI/UX design", "Django development", "Enterprise platforms", "E-commerce", "AI solutions", "Business automation"]
+        }
+    </script>
+    {% endblock %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav" aria-label="Main navigation">
+            <a class="brand" href="{% url 'home' %}" aria-label="AUREN home">
+                <span class="brand-mark" aria-hidden="true">A</span>
+                <span class="brand-text">
+                    <span class="brand-name">AUREN</span>
+                    <span class="brand-sub">DIGITAL ENGINEERING</span>
+                </span>
+            </a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+                <span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{% url 'home' %}#home"{% if request.resolver_match.url_name == 'home' %} class="is-active" aria-current="location"{% endif %}>Home</a></li>
+                <li><a href="{% url 'home' %}#about">About</a></li>
+                <li><a href="{% url 'home' %}#services">Services</a></li>
+                <li><a href="{% url 'home' %}#solutions">Solutions</a></li>
+                <li><a href="{% url 'home' %}#industries">Industries</a></li>
+                <li><a href="{% url 'project_list' %}"{% if request.resolver_match.url_name == 'project_list' or request.resolver_match.url_name == 'project_detail' %} class="is-active" aria-current="page"{% endif %}>Projects</a></li>
+                <li><a href="{% url 'home' %}#process">Process</a></li>
+                <li><a href="{% url 'home' %}#pricing">Pricing</a></li>
+                <li><a href="{% url 'home' %}#contact">Contact</a></li>
+                <li><a class="nav-cta" href="{% url 'home' %}#contact">Start Your Project <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="nav-controls">
+                <div class="language-switch" role="group" aria-label="Select language">
+                    <button class="language-option is-active" type="button" data-language-option="uz" aria-label="Switch language to Uzbek" aria-pressed="true">UZ</button>
+                    <button class="language-option" type="button" data-language-option="en" aria-label="Switch language to English" aria-pressed="false">EN</button>
+                </div>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme">
+                    <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="{% url 'home' %}" aria-label="AUREN home">
+                    <span class="brand-mark" aria-hidden="true">A</span>
+                    <span class="brand-text">
+                        <span class="brand-name">AUREN</span>
+                        <span class="brand-sub">DIGITAL ENGINEERING</span>
+                    </span>
+                </a>
+                <p>Engineering the digital future for ambitious businesses. We design, build and deliver premium digital ecosystems.</p>
+                {% if auren.telegram_url %}
+                    <a class="footer-telegram" href="{{ auren.telegram_url }}" target="_blank" rel="noopener">Message us on Telegram <span aria-hidden="true">↗</span></a>
+                {% endif %}
+            </div>
+            <nav class="footer-column" aria-label="Footer navigation">
+                <h2>Navigate</h2>
+                <ul>
+                    <li><a href="{% url 'home' %}#home">Home</a></li>
+                    <li><a href="{% url 'home' %}#about">About</a></li>
+                    <li><a href="{% url 'home' %}#services">Services</a></li>
+                    <li><a href="{% url 'home' %}#solutions">Solutions</a></li>
+                    <li><a href="{% url 'project_list' %}">Projects</a></li>
+                    <li><a href="{% url 'home' %}#process">Process</a></li>
+                    <li><a href="{% url 'home' %}#pricing">Pricing</a></li>
+                    <li><a href="{% url 'home' %}#contact">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="footer-column">
+                <h2>Services</h2>
+                <ul>
+                    <li><a href="{% url 'home' %}#services">Digital Experience &amp; Branding</a></li>
+                    <li><a href="{% url 'home' %}#services">Full-Stack Engineering</a></li>
+                    <li><a href="{% url 'home' %}#services">Enterprise Platforms</a></li>
+                    <li><a href="{% url 'home' %}#services">E-Commerce</a></li>
+                    <li><a href="{% url 'home' %}#services">Artificial Intelligence</a></li>
+                    <li><a href="{% url 'home' %}#services">Automation &amp; Integrations</a></li>
+                    <li><a href="{% url 'home' %}#services">Data &amp; Business Intelligence</a></li>
+                    <li><a href="{% url 'home' %}#services">Infrastructure &amp; Security</a></li>
+                </ul>
+            </div>
+            <div class="footer-column footer-contact">
+                <h2>Contact</h2>
+                <ul>
+                    <li><span>Email</span><a href="mailto:{{ auren.email }}">{{ auren.email }}</a></li>
+                    {% if auren.phone %}
+                        <li><span>Phone</span><a href="tel:{{ auren.phone_tel }}">{{ auren.phone }}</a></li>
+                    {% endif %}
+                    <li><span>Location</span><p>{{ auren.location }}</p></li>
+                    <li><span>Availability</span><p>Open for new projects</p></li>
+                </ul>
+                {% if auren.socials %}
+                    <div class="footer-socials">
+                        {% for social in auren.socials %}
+                            <a href="{{ social.url }}" target="_blank" rel="noopener">{{ social.label }} ↗</a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <span>© <span id="year"></span> AUREN. All rights reserved.</span>
+            <nav class="footer-legal" aria-label="Legal">
+                <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                <a href="{% url 'terms_of_service' %}">Terms of Service</a>
+                <a class="footer-top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="chat-widget" id="assistantWidget">
+        <div class="chat-backdrop" id="assistantBackdrop" aria-hidden="true" hidden></div>
+        <section class="chat-panel" id="assistantPanel" role="dialog" aria-modal="true" aria-labelledby="assistantTitle" aria-hidden="true" tabindex="-1" hidden>
+            <header class="chat-header">
+                <div class="chat-identity">
+                    <span class="chat-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                            <path d="M16 5.5 26 25h-4.1l-2.1-4.8h-7.6L10.1 25H6L16 5.5Zm0 6.9-2.5 5.6h5L16 12.4Z" fill="currentColor"/>
+                            <path d="M24.8 4.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z" fill="#D8BE8B"/>
+                        </svg>
+                    </span>
+                    <div class="chat-heading">
+                        <h2 class="chat-brand" id="assistantTitle">AUREN AI</h2>
+                        <p class="chat-subtitle">Your intelligent guide for digital projects.</p>
+                    </div>
+                </div>
+                <button class="chat-close" id="assistantClose" type="button" aria-label="Close AUREN AI">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+                        <path d="M5.5 5.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </header>
+            <div class="chat-messages" id="assistantMessages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation"></div>
+            <div class="chat-suggestions" id="assistantSuggestions" aria-label="Suggested questions">
+                <button type="button" data-chat-suggestion="How can I create a website?">
+                    <span>How can I create a website?</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" data-chat-suggestion="How does the process work?">
+                    <span>How does the process work?</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" data-chat-suggestion="How is pricing decided?">
+                    <span>How is pricing decided?</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" data-chat-suggestion="AI and automation solutions">
+                    <span>AI and automation solutions</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+            <form class="chat-form" id="assistantForm" novalidate>
+                {% csrf_token %}
+                <div class="chat-composer">
+                    <label class="sr-only" for="assistantInput">Your message</label>
+                    <textarea id="assistantInput" name="message" rows="1" maxlength="1000" placeholder="Write your message..." required aria-describedby="assistantFormStatus"></textarea>
+                    <button class="chat-send" type="submit" aria-label="Send message">
+                        <svg class="chat-send-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+                            <path d="M10 15.5v-11M5.25 9.25 10 4.5l4.75 4.75" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="chat-send-spinner" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <p class="chat-form-status" id="assistantFormStatus" role="status" aria-live="polite"></p>
+            </form>
+            <div class="chat-footer">
+                <p class="chat-disclaimer">AI responses may need confirmation. When connected, messages are processed by Google Gemini; avoid sharing sensitive information. For a tailored quote, send a project enquiry.</p>
+                <p class="chat-keyboard-hint">Enter to send · Shift+Enter for new line</p>
+            </div>
+        </section>
+        <button class="chat-launcher" id="assistantToggle" type="button" aria-expanded="false" aria-controls="assistantPanel" aria-haspopup="dialog" aria-label="Open AUREN AI">
+            <span class="chat-launcher-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none">
+                    <path d="M12 2.8l1.85 5.35L19.2 10l-5.35 1.85L12 17.2l-1.85-5.35L4.8 10l5.35-1.85L12 2.8Z" fill="currentColor"/>
+                    <path d="M18.6 14.6l.85 2.25 2.25.85-2.25.85-.85 2.25-.85-2.25-2.25-.85 2.25-.85.85-2.25Z" fill="#D8BE8B"/>
+                </svg>
+            </span>
+            <span class="chat-launcher-label">AUREN AI</span>
+        </button>
+    </div>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

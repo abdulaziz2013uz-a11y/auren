@@ -1,0 +1,101 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}{% if active_category %}{{ active_category.name }}{% elif query %}Search: {{ query }}{% else %}Shop all{% endif %} — LUXORA{% endblock %}
+{% block body_class %}page-shop{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="shell">
+        <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="{% url 'luxora:home' %}">Home</a><span aria-hidden="true">/</span>
+            <span>{% if active_category %}{{ active_category.name }}{% else %}Shop all{% endif %}</span>
+        </nav>
+        <h1>{% if active_category %}{{ active_category.name }}{% elif query %}Results for “{{ query }}”{% else %}The collection{% endif %}</h1>
+        <p class="page-copy">{% if active_category and active_category.description %}{{ active_category.description }}{% else %}A tightly edited wardrobe of natural-fibre pieces, leather goods and fine jewellery — designed in Tashkent and made in small runs.{% endif %}</p>
+    </div>
+</section>
+
+<div class="shell shop-layout">
+    <aside class="filters" aria-label="Product filters">
+        <div class="filter-block">
+            <h2>Collections</h2>
+            <ul class="filter-list">
+                <li><a class="{% if not category_slug %}is-active{% endif %}" href="{% url 'luxora:shop' %}{% if query %}?q={{ query|urlencode }}{% endif %}">All pieces</a></li>
+                {% for category in categories %}
+                    <li><a class="{% if category_slug == category.slug %}is-active{% endif %}" href="?category={{ category.slug }}">{{ category.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <form class="filter-block filter-form" method="get" action="{% url 'luxora:shop' %}">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+            <h2>Price</h2>
+            <div class="price-fields">
+                <label><span class="sr-only">Minimum price</span><input type="number" name="min_price" min="0" step="1" placeholder="Min" value="{{ min_price }}"></label>
+                <span aria-hidden="true">—</span>
+                <label><span class="sr-only">Maximum price</span><input type="number" name="max_price" min="0" step="1" placeholder="Max" value="{{ max_price }}"></label>
+            </div>
+            <h2>Availability</h2>
+            <label class="select-label">
+                <span class="sr-only">Availability</span>
+                <select name="availability">
+                    <option value="">Everything</option>
+                    <option value="in_stock" {% if availability == 'in_stock' %}selected{% endif %}>In stock</option>
+                    <option value="on_sale" {% if availability == 'on_sale' %}selected{% endif %}>On sale</option>
+                </select>
+            </label>
+            <label class="select-label">
+                <span class="sr-only">Sort by</span>
+                <select name="sort">
+                    {% for value, label in sort_options %}
+                        <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="btn btn-dark btn-block" type="submit">Apply filters</button>
+            <a class="filter-reset" href="{% url 'luxora:shop' %}">Reset all</a>
+        </form>
+
+        <div class="filter-note">
+            <p>Need styling advice?</p>
+            <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+        </div>
+    </aside>
+
+    <section class="shop-main" aria-label="Products">
+        <div class="shop-toolbar">
+            <p><strong>{{ result_count }}</strong> piece{{ result_count|pluralize }}{% if query %} matching “{{ query }}”{% endif %}</p>
+            <form class="toolbar-sort" method="get">
+                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+                {% if availability %}<input type="hidden" name="availability" value="{{ availability }}">{% endif %}
+                {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+                {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+                <label for="sortSelect">Sort</label>
+                <select id="sortSelect" name="sort" data-auto-submit>
+                    {% for value, label in sort_options %}
+                        <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        {% if products %}
+            <div class="product-grid product-grid-catalog">
+                {% for product in products %}
+                    {% include "luxora/includes/product_card.html" %}
+                {% endfor %}
+            </div>
+            {% include "luxora/includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state">
+                <p class="overline">Nothing matched</p>
+                <h2>No pieces match those filters.</h2>
+                <p>Try a wider price range, another collection, or clear your search.</p>
+                <a class="btn btn-dark" href="{% url 'luxora:shop' %}">Clear all filters</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

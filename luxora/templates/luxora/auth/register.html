@@ -1,0 +1,60 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}Create an account — LUXORA{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+    <div class="auth-card">
+        <p class="overline">Join the atelier</p>
+        <h1>Create an account</h1>
+        <p class="auth-copy">Save your details, track orders and receive early access to limited runs.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="{{ form.first_name.id_for_label }}">First name</label>
+                    {{ form.first_name }}
+                    {% for error in form.first_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                    {{ form.last_name }}
+                    {% for error in form.last_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
+            <div class="field">
+                <label for="{{ form.email.id_for_label }}">Email address</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                {% for error in form.password1.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                {{ form.password2 }}
+                {% for error in form.password2.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <button class="btn btn-dark btn-block" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'luxora:login' %}">Sign in</a></p>
+    </div>
+    <div class="auth-aside">
+        <h2>Membership, considered.</h2>
+        <ul>
+            <li>Early access to each collection</li>
+            <li>Complimentary alterations</li>
+            <li>Order tracking in one place</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

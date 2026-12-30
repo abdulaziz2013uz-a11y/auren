@@ -1,0 +1,33 @@
+{% extends "bella/dashboard/base.html" %}
+
+{% block title %}{% if item %}Edit {{ item.name }}{% else %}New dish{% endif %} — BELLA dashboard{% endblock %}
+{% block dash_active %}menu{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div><p class="kicker"><a href="{% url 'bella:dashboard_menu' %}">Menu</a> / {% if item %}{{ item.name }}{% else %}New dish{% endif %}</p><h2>{% if item %}Edit dish{% else %}Add a dish{% endif %}</h2></div>
+</header>
+
+<form class="dash-form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field-row">
+        <div class="field"><label for="{{ form.name.id_for_label }}">Name</label>{{ form.name }}{% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+        <div class="field"><label for="{{ form.category.id_for_label }}">Section</label>{{ form.category }}{% for error in form.category.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    </div>
+    <div class="field"><label for="{{ form.short_description.id_for_label }}">Short description</label>{{ form.short_description }}{% for error in form.short_description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field"><label for="{{ form.description.id_for_label }}">Full description</label>{{ form.description }}{% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field-row">
+        <div class="field"><label for="{{ form.price.id_for_label }}">Price ($)</label>{{ form.price }}{% for error in form.price.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+        <div class="field"><label for="{{ form.image.id_for_label }}">Image</label>{{ form.image }}{% for error in form.image.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    </div>
+    <div class="field"><label for="{{ form.allergens.id_for_label }}">Allergens</label>{{ form.allergens }}<p class="field-hint">Comma separated, e.g. gluten, dairy, nuts.</p></div>
+    <div class="check-row">
+        <label class="check">{{ form.is_vegetarian }} <span>Vegetarian</span></label>
+        <label class="check">{{ form.is_spicy }} <span>Spicy</span></label>
+        <label class="check">{{ form.is_featured }} <span>Featured on homepage</span></label>
+        <label class="check">{{ form.is_available }} <span>Available to order</span></label>
+    </div>
+    <button class="btn btn-wine" type="submit">{% if item %}Save dish{% else %}Create dish{% endif %}</button>
+</form>
+{% endblock %}

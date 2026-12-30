@@ -1,0 +1,55 @@
+# Environment and local secrets
+.env
+.env.*
+!.env.example
+config/telegram_bot/.env
+telegram_bot/.env
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local databases
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# Backups and temporary files
+*.bak
+*.backup
+*.orig
+*.rej
+*.tmp
+*.log
+*~
+*.swp
+*.swo
+
+# Local audit and test artifacts
+.audit_tmp/
+/clear
+staticfiles/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.code-workspace
+
+# Keep uploaded site images and static assets in the repository.
+# Media under media/ and app static/ folders are required by the demos.

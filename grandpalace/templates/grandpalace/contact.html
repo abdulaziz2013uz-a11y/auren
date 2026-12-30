@@ -1,0 +1,63 @@
+{% extends "grandpalace/base.html" %}
+
+{% block title %}Contact — GRAND PALACE{% endblock %}
+{% block body_class %}page-contact{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-short">
+    <div class="shell">
+        <p class="eyebrow">Concierge</p>
+        <h1>Contact the hotel</h1>
+        <p class="page-copy">Our reservations team replies within a few hours, every day of the year.</p>
+    </div>
+</section>
+
+<div class="shell contact-layout">
+    <form class="contact-form" method="post" novalidate>
+        {% csrf_token %}
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.name.id_for_label }}">Your name</label>
+                {{ form.name }}
+                {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.phone.id_for_label }}">Phone <span>(optional)</span></label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.email.id_for_label }}">Email address</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+            <label for="{{ form.message.id_for_label }}">How can we help?</label>
+            {{ form.message }}
+            {% for error in form.message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="btn btn-brass" type="submit">Send message</button>
+    </form>
+
+    <aside class="contact-aside">
+        <h2>The hotel</h2>
+        <p>1 Palace Square<br>Tashkent, Uzbekistan</p>
+        <p>Reception: 24 hours<br>Reservations: 08:00 – 22:00</p>
+        <p><a href="mailto:{{ nexora.email }}">{{ nexora.email }}</a></p>
+
+        <h2>Facilities</h2>
+        <ul class="amenity-list amenity-compact">
+            {% for facility in facilities %}
+                <li><span aria-hidden="true">◆</span> {{ facility.name }}</li>
+            {% endfor %}
+        </ul>
+
+        <div class="aside-card">
+            <p class="eyebrow dark">Prefer to call?</p>
+            <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+        </div>
+        <p class="demo-note-small">A demonstration hotel website by AUREN. To commission one, call <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>.</p>
+    </aside>
+</div>
+{% endblock %}

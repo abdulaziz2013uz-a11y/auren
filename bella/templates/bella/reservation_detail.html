@@ -1,0 +1,41 @@
+{% extends "bella/base.html" %}
+
+{% block title %}Reservation {{ reservation.reference }} — BELLA Ristorante{% endblock %}
+{% block body_class %}page-reservation{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+    <div class="shell">
+        <p class="kicker">Reservation {{ reservation.reference }}</p>
+        <h1>{% if reservation.status == 'confirmed' %}Your table is confirmed.{% else %}We have your request.{% endif %}</h1>
+        <p class="page-copy">A member of the dining room will call {{ reservation.phone }} to confirm.</p>
+    </div>
+</section>
+
+<div class="shell reservation-layout">
+    <div class="reservation-card">
+        <div class="order-head">
+            <div><p class="kicker">Table for {{ reservation.guests }}</p><h2>{{ reservation.date|date:"l, j F Y" }}</h2></div>
+            <span class="status status-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
+        </div>
+        <dl class="reservation-facts">
+            <div><dt>Time</dt><dd>{{ reservation.time|time:"H:i" }}</dd></div>
+            <div><dt>Guests</dt><dd>{{ reservation.guests }}</dd></div>
+            <div><dt>Name</dt><dd>{{ reservation.full_name }}</dd></div>
+            <div><dt>Occasion</dt><dd>{{ reservation.occasion|default:"—" }}</dd></div>
+        </dl>
+        {% if reservation.notes %}<p class="order-note"><strong>Notes:</strong> {{ reservation.notes }}</p>{% endif %}
+        <p class="order-meta">Requested {{ reservation.created_at|date:"j F Y, H:i" }}.</p>
+    </div>
+
+    <aside class="reserve-aside">
+        <div class="aside-card">
+            <p class="kicker">Need to change it?</p>
+            <p>Call the dining room and quote {{ reservation.reference }}.</p>
+            <a class="btn btn-wine btn-block" href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+        </div>
+        <a class="text-link" href="{% url 'bella:menu' %}">Look at the menu <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="{% url 'bella:reserve' %}">Make another reservation <span aria-hidden="true">→</span></a>
+    </aside>
+</div>
+{% endblock %}

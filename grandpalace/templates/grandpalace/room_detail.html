@@ -1,0 +1,77 @@
+{% extends "grandpalace/base.html" %}
+
+{% block title %}{{ room_type.name }} — GRAND PALACE{% endblock %}
+{% block meta_description %}{{ room_type.tagline }}{% endblock %}
+{% block body_class %}page-room{% endblock %}
+
+{% block content %}
+<div class="shell">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="{% url 'grandpalace:home' %}">Home</a><span>/</span>
+        <a href="{% url 'grandpalace:rooms' %}">Rooms</a><span>/</span>
+        <span>{{ room_type.name }}</span>
+    </nav>
+</div>
+
+<div class="shell room-layout">
+    <div class="room-gallery">
+        {% if gallery %}
+            <div class="gallery-main"><img src="{{ gallery.0.image.url }}" alt="{{ gallery.0.alt_text|default:room_type.name }}" data-gallery-main></div>
+            {% if gallery|length > 1 %}
+                <div class="gallery-thumbs">
+                    {% for image in gallery %}
+                        <button type="button" class="gallery-thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb data-src="{{ image.image.url }}" aria-label="View image {{ forloop.counter }}">
+                            <img src="{{ image.image.url }}" alt="" loading="lazy">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="gallery-main gallery-empty"><span aria-hidden="true">{{ room_type.name|slice:":1" }}</span></div>
+        {% endif %}
+    </div>
+
+    <aside class="room-booking">
+        <p class="eyebrow dark">From</p>
+        <p class="room-price">${{ room_type.price_per_night|floatformat:0 }}<span> / night</span></p>
+        <p class="room-price-note">Breakfast, spa access and airport transfer included.</p>
+        <dl class="room-specs">
+            <div><dt>Size</dt><dd>{{ room_type.size_sqm }} m²</dd></div>
+            <div><dt>Guests</dt><dd>Up to {{ room_type.max_guests }}</dd></div>
+            <div><dt>Bed</dt><dd>{{ room_type.bed_type }}</dd></div>
+            {% if room_type.view %}<div><dt>View</dt><dd>{{ room_type.view }}</dd></div>{% endif %}
+            <div><dt>Rooms of this type</dt><dd>{{ room_type.room_count }}</dd></div>
+        </dl>
+        <a class="btn btn-brass btn-block" href="{% url 'grandpalace:book' %}?room={{ room_type.slug }}">Check availability</a>
+        <a class="room-phone" href="tel:{{ nexora.phone_tel }}">Or call {{ nexora.phone }}</a>
+        <p class="room-policy">Free cancellation until 48 hours before arrival. Check-in 15:00 · Check-out 12:00.</p>
+    </aside>
+</div>
+
+<div class="shell room-content">
+    <h2>{{ room_type.name }}</h2>
+    <div class="room-description">{{ room_type.description|linebreaks }}</div>
+    {% if room_type.facilities.all %}
+        <h3>In this room</h3>
+        <ul class="amenity-list">
+            {% for facility in room_type.facilities.all %}
+                <li><span aria-hidden="true">◆</span> {{ facility.name }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <p class="demo-note-small">A demonstration hotel booking system by AUREN. To commission a hotel website, call <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>.</p>
+</div>
+
+{% if other_rooms %}
+<section class="section section-cream">
+    <div class="shell">
+        <header class="section-head"><div><p class="eyebrow dark">Also available</p><h2>Other rooms</h2></div></header>
+        <div class="room-grid">
+            {% for room_type in other_rooms %}
+                {% include "grandpalace/includes/room_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

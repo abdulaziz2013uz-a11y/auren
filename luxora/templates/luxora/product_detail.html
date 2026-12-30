@@ -1,0 +1,121 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}{{ product.name }} — LUXORA{% endblock %}
+{% block meta_description %}{{ product.short_description }}{% endblock %}
+{% block body_class %}page-product{% endblock %}
+
+{% block content %}
+<div class="shell">
+    <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="{% url 'luxora:home' %}">Home</a><span aria-hidden="true">/</span>
+        <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a><span aria-hidden="true">/</span>
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="product-layout">
+        <div class="gallery">
+            <div class="gallery-main" data-gallery-main>
+                {% if gallery %}
+                    <img src="{{ gallery.0.image.url }}" alt="{{ gallery.0.alt_text }}">
+                {% else %}
+                    <span class="gallery-placeholder" aria-hidden="true">{{ product.name|slice:":1" }}</span>
+                {% endif %}
+            </div>
+            {% if gallery|length > 1 %}
+                <div class="gallery-thumbs" role="list">
+                    {% for image in gallery %}
+                        <button type="button" class="gallery-thumb{% if forloop.first %} is-active{% endif %}" data-gallery-thumb data-src="{{ image.image.url }}" data-alt="{{ image.alt_text }}" aria-label="View image {{ forloop.counter }}">
+                            <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" loading="lazy">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="product-info">
+            <p class="overline">{{ product.category.name }}</p>
+            <h1>{{ product.name }}</h1>
+            <p class="product-price product-price-large">
+                {% if product.is_on_sale %}
+                    <span class="price-now">${{ product.discount_price }}</span>
+                    <s>${{ product.price }}</s>
+                    <span class="price-off">−{{ product.discount_percent }}%</span>
+                {% else %}
+                    <span class="price-now">${{ product.price }}</span>
+                {% endif %}
+            </p>
+            <p class="product-lead">{{ product.short_description }}</p>
+            <p class="stock-line {% if product.is_low_stock %}is-low{% elif not product.is_in_stock %}is-out{% endif %}">
+                {% if product.is_in_stock %}
+                    {% if product.is_low_stock %}Only {{ product.stock }} left in the atelier{% else %}In stock · dispatched within 48 hours{% endif %}
+                {% else %}
+                    Currently sold out
+                {% endif %}
+            </p>
+
+            {% if product.is_in_stock %}
+                <form class="add-form" method="post" action="{% url 'luxora:cart_add' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ product.pk }}">
+                    <input type="hidden" name="next" value="{% url 'luxora:cart' %}">
+                    {% if product.size_list %}
+                        <fieldset class="option-group">
+                            <legend>Size</legend>
+                            <div class="option-row">
+                                {% for size in product.size_list %}
+                                    <label class="option-pill">
+                                        <input type="radio" name="size" value="{{ size }}" {% if forloop.first %}checked{% endif %}>
+                                        <span>{{ size }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+                    {% endif %}
+                    {% if product.color_list %}
+                        <fieldset class="option-group">
+                            <legend>Colour</legend>
+                            <div class="option-row">
+                                {% for color in product.color_list %}
+                                    <label class="option-pill">
+                                        <input type="radio" name="color" value="{{ color }}" {% if forloop.first %}checked{% endif %}>
+                                        <span>{{ color }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+                    {% endif %}
+                    <div class="qty-row">
+                        <label for="qty">Quantity</label>
+                        <input id="qty" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" inputmode="numeric">
+                    </div>
+                    <button class="btn btn-dark btn-block" type="submit">Add to bag</button>
+                </form>
+            {% else %}
+                <p class="sold-out-note">Join the waitlist by calling <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>.</p>
+            {% endif %}
+
+            <dl class="product-specs">
+                <div><dt>Reference</dt><dd>{{ product.sku }}</dd></div>
+                <div><dt>Atelier</dt><dd>{{ product.brand }}</dd></div>
+                {% if product.sizes %}<div><dt>Available sizes</dt><dd>{{ product.sizes }}</dd></div>{% endif %}
+                {% if product.colors %}<div><dt>Colours</dt><dd>{{ product.colors }}</dd></div>{% endif %}
+                <div><dt>Delivery</dt><dd>Cash on delivery · free over $300</dd></div>
+            </dl>
+
+            <div class="product-copy">{{ product.description|linebreaks }}</div>
+            <p class="demo-order-note">Like this product page? AUREN can build the same experience for your brand. <a href="tel:{{ nexora.phone_tel }}">Call {{ nexora.phone }}</a>.</p>
+        </div>
+    </div>
+
+    {% if related_products %}
+        <section class="section related">
+            <header class="section-head"><div><p class="overline">Complete the look</p><h2>You may also like</h2></div></header>
+            <div class="product-grid">
+                {% for product in related_products %}
+                    {% include "luxora/includes/product_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "bella/base.html" %}
+
+{% block title %}{% if active_category %}{{ active_category.name }}{% else %}Menu{% endif %} — BELLA Ristorante{% endblock %}
+{% block body_class %}page-menu{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="shell">
+        <nav class="crumbs"><a href="{% url 'bella:home' %}">Home</a><span>/</span><span>{% if active_category %}{{ active_category.name }}{% else %}Menu{% endif %}</span></nav>
+        <p class="kicker">La cucina</p>
+        <h1>{% if active_category %}{{ active_category.name }}{% else %}The menu{% endif %}</h1>
+        <p class="page-copy">{% if active_category and active_category.description %}{{ active_category.description }}{% else %}Pasta made each morning, vegetables from the Sunday market and Italian wines by the glass. Every price includes service.{% endif %}</p>
+    </div>
+</section>
+
+<div class="shell menu-layout">
+    <aside class="menu-filters">
+        <form method="get" class="filter-form">
+            <div class="field">
+                <label for="menuSearch">Search dishes</label>
+                <input id="menuSearch" type="search" name="q" value="{{ query }}" placeholder="Tagliatelle, tiramisù…">
+            </div>
+            <label class="select-label">
+                <span class="filter-title">Section</span>
+                <select name="category" data-auto-submit>
+                    <option value="">Every section</option>
+                    {% for category in bella_categories %}
+                        <option value="{{ category.slug }}" {% if category_slug == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="select-label">
+                <span class="filter-title">Preference</span>
+                <select name="diet" data-auto-submit>
+                    <option value="">Everything</option>
+                    <option value="vegetarian" {% if diet == 'vegetarian' %}selected{% endif %}>Vegetarian</option>
+                    <option value="spicy" {% if diet == 'spicy' %}selected{% endif %}>Spicy</option>
+                </select>
+            </label>
+            <button class="btn btn-wine btn-block" type="submit">Search</button>
+            <a class="reset-link" href="{% url 'bella:menu' %}">Clear filters</a>
+        </form>
+        <div class="menu-aside-card">
+            <p>Allergens?</p>
+            <p>Call the restaurant and the kitchen will talk you through every dish.</p>
+            <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+        </div>
+    </aside>
+
+    <section class="menu-main">
+        <p class="result-count"><strong>{{ result_count }}</strong> dish{{ result_count|pluralize:"es" }}{% if query %} matching “{{ query }}”{% endif %}</p>
+        {% if items %}
+            <div class="dish-grid dish-grid-menu">
+                {% for item in items %}
+                    {% include "bella/includes/item_card.html" %}
+                {% endfor %}
+            </div>
+            {% if page_obj.has_other_pages %}
+                <nav class="pagination">
+                    {% if page_obj.has_previous %}<a href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+                    <span class="is-current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}<a href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <p class="kicker">Nothing matched</p>
+                <h2>No dishes match those filters.</h2>
+                <p>Try a different section or clear the search.</p>
+                <a class="btn btn-wine" href="{% url 'bella:menu' %}">Show full menu</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

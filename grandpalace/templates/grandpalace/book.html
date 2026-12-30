@@ -1,0 +1,105 @@
+{% extends "grandpalace/base.html" %}
+
+{% block title %}Book your stay — GRAND PALACE{% endblock %}
+{% block body_class %}page-book{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-short">
+    <div class="shell">
+        <p class="eyebrow">Reservations</p>
+        <h1>Book your stay</h1>
+        <p class="page-copy">Availability is checked live against our rooms. Your card is not charged online — reception confirms every booking.</p>
+    </div>
+</section>
+
+<div class="shell book-layout">
+    <form class="book-form" method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+
+        <h2>Dates &amp; room</h2>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.check_in.id_for_label }}">Check-in</label>
+                {{ form.check_in }}
+                {% for error in form.check_in.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.check_out.id_for_label }}">Check-out</label>
+                {{ form.check_out }}
+                {% for error in form.check_out.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.adults.id_for_label }}">Adults</label>
+                {{ form.adults }}
+                {% for error in form.adults.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.children.id_for_label }}">Children</label>
+                {{ form.children }}
+                {% for error in form.children.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.room_type.id_for_label }}">Room type</label>
+            {{ form.room_type }}
+            {% for error in form.room_type.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <h2>Guest details</h2>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.full_name.id_for_label }}">Full name</label>
+                {{ form.full_name }}
+                {% for error in form.full_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.email.id_for_label }}">Email address</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.phone.id_for_label }}">Phone number</label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.country.id_for_label }}">Country</label>
+                {{ form.country }}
+                {% for error in form.country.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.special_requests.id_for_label }}">Special requests <span>(optional)</span></label>
+            {{ form.special_requests }}
+            {% for error in form.special_requests.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+
+        <button class="btn btn-brass btn-block" type="submit">Request booking</button>
+        <p class="book-note">By submitting you agree to the cancellation policy. This demonstration does not take payment.</p>
+    </form>
+
+    <aside class="book-aside">
+        <h2>Why book direct</h2>
+        <ul>
+            <li>Best available rate</li>
+            <li>Complimentary breakfast</li>
+            <li>Spa and rooftop pool access</li>
+            <li>Free cancellation until 48 hours before arrival</li>
+        </ul>
+        <div class="aside-card">
+            <p class="eyebrow dark">Prefer to speak to us?</p>
+            <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+            <p>Reception is available 24 hours.</p>
+        </div>
+        <div class="aside-card">
+            <p class="eyebrow dark">Already booked?</p>
+            <a href="{% url 'grandpalace:booking_lookup' %}">Find your reservation →</a>
+        </div>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "luxora/dashboard/base.html" %}
+
+{% block title %}Collections — LUXORA dashboard{% endblock %}
+{% block dash_active %}categories{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div><p class="overline">Merchandising</p><h2>Collections</h2></div>
+    <a class="btn btn-dark" href="{% url 'luxora:dashboard_category_new' %}">Add collection</a>
+</header>
+
+<div class="table-wrap">
+    <table class="dash-table">
+        <thead><tr><th>Collection</th><th>Slug</th><th>Products</th><th>Order</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td><a href="{% url 'luxora:dashboard_category_edit' category.pk %}">{{ category.name }}</a></td>
+                    <td>{{ category.slug }}</td>
+                    <td>{{ category.product_total }}</td>
+                    <td>{{ category.display_order }}</td>
+                    <td>{% if category.is_active %}Active{% else %}Hidden{% endif %}</td>
+                    <td class="table-actions">
+                        <a href="{% url 'luxora:dashboard_category_edit' category.pk %}">Edit</a>
+                        <form method="post" action="{% url 'luxora:dashboard_category_delete' category.pk %}" onsubmit="return confirm('Delete this collection?');">
+                            {% csrf_token %}
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="table-empty">No collections yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

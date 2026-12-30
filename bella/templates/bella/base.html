@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6efe4">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b1a22'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' fill='%23f7f0e4' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+    <title>{% block title %}BELLA Ristorante — Cucina italiana in Tashkent{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}BELLA is a candlelit Italian restaurant in Tashkent serving handmade pasta, wood-fired dishes and a considered wine list.{% endblock %}">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:site_name" content="BELLA Ristorante">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BELLA Ristorante — Cucina italiana in Tashkent">
+    <meta property="og:description" content="Handmade pasta, wood-fired dishes and a considered wine list in a candlelit dining room in Tashkent.">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'bella/images/hero.jpg' %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'bella/css/bella.css' %}">
+    <script src="{% static 'bella/js/bella.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="demo-bar">
+        <div class="shell demo-inner">
+            <a href="{% url 'project_detail' 'bella-ristorante' %}#live-demo">← AUREN DEMO · BELLA RISTORANTE</a>
+            <span class="demo-hide">An online ordering &amp; reservation system built by AUREN.</span>
+            <a class="demo-phone" href="tel:{{ nexora.phone_tel }}">Order a site like this · {{ nexora.phone }}</a>
+        </div>
+    </div>
+
+    <header class="site-head">
+        <div class="shell head-inner">
+            <a class="brand" href="{% url 'bella:home' %}">
+                <span class="brand-mark">B</span>
+                <span class="brand-name">BELLA<em>Ristorante</em></span>
+            </a>
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu" data-nav-toggle>
+                <span></span><span></span>
+            </button>
+            <nav class="primary-nav" aria-label="Main navigation">
+                <a href="{% url 'bella:home' %}">Home</a>
+                <a href="{% url 'bella:menu' %}">Menu</a>
+                <a href="{% url 'bella:reserve' %}">Reservations</a>
+                <a href="{% url 'bella:contact' %}">Contact</a>
+            </nav>
+            <div class="head-actions">
+                {% if user.is_staff %}<a class="head-link" href="{% url 'bella:dashboard' %}">Dashboard</a>{% endif %}
+                <a class="head-link" href="{% url 'bella:account' %}">{% if user.is_authenticated %}My bookings{% else %}Sign in{% endif %}</a>
+                <a class="bag" href="{% url 'bella:cart' %}" aria-label="Your order">
+                    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16l-1.4 13H5.4L4 7Z"></path><path d="M9 7V6a3 3 0 0 1 6 0v1"></path></svg>
+                    <span class="bag-count" {% if not bella_cart_count %}hidden{% endif %}>{{ bella_cart_count }}</span>
+                </a>
+            </div>
+        </div>
+        <div class="mobile-nav" id="mobileNav" hidden>
+            <nav class="shell" aria-label="Mobile navigation">
+                <a href="{% url 'bella:home' %}">Home</a>
+                <a href="{% url 'bella:menu' %}">Menu</a>
+                {% for category in bella_categories %}<a class="mobile-sub" href="{{ category.get_absolute_url }}">{{ category.name }}</a>{% endfor %}
+                <a href="{% url 'bella:reserve' %}">Reservations</a>
+                <a href="{% url 'bella:contact' %}">Contact</a>
+                <a href="{% url 'bella:cart' %}">Your order</a>
+                {% if user.is_staff %}<a href="{% url 'bella:dashboard' %}">Dashboard</a>{% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="shell messages" role="status" aria-live="polite">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags|default:'info' }}">
+                    <span>{{ message }}</span>
+                    <button type="button" aria-label="Dismiss" data-dismiss>×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="main">{% block content %}{% endblock %}</main>
+
+    <footer class="site-foot">
+        <div class="shell foot-grid">
+            <div>
+                <span class="foot-brand">BELLA</span>
+                <p>Cucina italiana, made by hand every morning. A demonstration restaurant by AUREN.</p>
+                <a class="foot-call" href="tel:{{ nexora.phone_tel }}">Call AUREN · {{ nexora.phone }}</a>
+            </div>
+            <div>
+                <h2>Visit</h2>
+                <p>18 Shota Rustaveli Street<br>Tashkent, Uzbekistan</p>
+                <p>Tuesday – Sunday<br>12:00 – 23:00</p>
+            </div>
+            <div>
+                <h2>Explore</h2>
+                <ul>
+                    <li><a href="{% url 'bella:menu' %}">Menu</a></li>
+                    <li><a href="{% url 'bella:reserve' %}">Reservations</a></li>
+                    <li><a href="{% url 'bella:cart' %}">Online order</a></li>
+                    <li><a href="{% url 'bella:account' %}">My bookings</a></li>
+                    <li><a href="{% url 'project_list' %}">More AUREN demos</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>Contact</h2>
+                <p><a href="mailto:{{ nexora.email }}">{{ nexora.email }}</a></p>
+                <p>Reservations recommended<br>for parties of four or more.</p>
+            </div>
+        </div>
+        <div class="shell foot-bottom">
+            <span>© 2026 BELLA Ristorante — demonstration website.</span>
+            <span>Handmade daily · Wood-fired · Italian wine</span>
+        </div>
+    </footer>
+</body>
+</html>

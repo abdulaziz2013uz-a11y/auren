@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0c0c0c">
+    <title>{% block title %}AUREN STUDIO — Considered objects for modern living{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}AUREN STUDIO is a premium online boutique for audio, timepieces, leather goods, fragrance and objects for the home.{% endblock %}">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    <meta property="og:site_name" content="AUREN STUDIO">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}AUREN STUDIO — Considered objects for modern living{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}A premium online boutique for audio, timepieces, leather goods, fragrance and objects for the home.{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    {% block og_image %}{% endblock %}
+    <meta name="robots" content="{% block robots %}index,follow{% endblock %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'store/css/store.css' %}">
+    <script src="{% static 'store/js/store.js' %}" defer></script>
+    {% block structured_data %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="announcement">
+        <div class="shell announcement-inner">
+            <span>Complimentary shipping on orders over $150</span>
+            <span class="announcement-divider" aria-hidden="true">◆</span>
+            <span>Cash on delivery available worldwide</span>
+        </div>
+    </div>
+
+    <header class="store-header" id="storeHeader">
+        <div class="shell header-inner">
+            <button class="icon-button menu-button" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav" data-menu-toggle>
+                <span></span><span></span><span></span>
+            </button>
+
+            <a class="store-brand" href="{% url 'store:home' %}" aria-label="AUREN STUDIO home">
+                <span class="brand-word">AUREN</span>
+                <span class="brand-tail">STUDIO</span>
+            </a>
+
+            <nav class="primary-nav" aria-label="Store navigation">
+                <a href="{% url 'store:product_list' %}">Shop all</a>
+                <div class="nav-dropdown">
+                    <button type="button" aria-expanded="false" aria-controls="categoryMenu">Collections <span aria-hidden="true">▾</span></button>
+                    <div class="nav-dropdown-panel" id="categoryMenu">
+                        {% for category in nav_categories %}
+                            <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <a href="{% url 'store:product_list' %}?sort=newest">New arrivals</a>
+                <a href="{% url 'store:product_list' %}?availability=on_sale">The edit</a>
+            </nav>
+
+            <div class="header-actions">
+                <form class="header-search" action="{% url 'store:product_list' %}" method="get" role="search">
+                    <label class="sr-only" for="headerSearch">Search products</label>
+                    <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                    <input id="headerSearch" type="search" name="q" placeholder="Search" value="{{ request.GET.q|default:'' }}">
+                </form>
+                <a class="icon-button account-link" href="{% if user.is_authenticated %}{% url 'store:account' %}{% else %}{% url 'store:login' %}{% endif %}" aria-label="{% if user.is_authenticated %}Your account{% else %}Sign in{% endif %}">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+                </a>
+                <a class="icon-button cart-link" href="{% url 'store:cart' %}" aria-label="Shopping cart">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>
+                    <span class="cart-count" data-cart-count{% if not store_cart_count %} hidden{% endif %}>{{ store_cart_count }}</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mobile-nav" id="mobileNav" hidden>
+            <nav class="shell" aria-label="Mobile navigation">
+                <a href="{% url 'store:product_list' %}">Shop all</a>
+                {% for category in nav_categories %}
+                    <a href="{{ category.get_absolute_url }}">{{ category.name }}</a>
+                {% endfor %}
+                <a href="{% url 'store:product_list' %}?sort=newest">New arrivals</a>
+                <a href="{% url 'store:product_list' %}?availability=on_sale">The edit</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'store:account' %}">My account</a>
+                    <a href="{% url 'store:order_history' %}">Order history</a>
+                    {% if user.is_staff %}<a href="{% url 'store:dashboard' %}">Admin dashboard</a>{% endif %}
+                {% else %}
+                    <a href="{% url 'store:login' %}">Sign in</a>
+                    <a href="{% url 'store:register' %}">Create account</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="shell messages" role="status" aria-live="polite">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags|default:'info' }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="message-close" aria-label="Dismiss" data-dismiss-message>×</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="store-footer">
+        <div class="shell footer-grid">
+            <div class="footer-brand">
+                <a class="store-brand store-brand-light" href="{% url 'store:home' %}">
+                    <span class="brand-word">AUREN</span><span class="brand-tail">STUDIO</span>
+                </a>
+                <p>Considered objects for modern living. Designed in Uzbekistan, delivered worldwide.</p>
+            </div>
+            <div class="footer-column">
+                <h2>Shop</h2>
+                <ul>
+                    <li><a href="{% url 'store:product_list' %}">All products</a></li>
+                    {% for category in nav_categories %}
+                        <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h2>Service</h2>
+                <ul>
+                    <li><a href="{% url 'store:cart' %}">Shopping bag</a></li>
+                    <li><a href="{% url 'store:order_history' %}">Order history</a></li>
+                    <li><a href="{% url 'store:account' %}">My account</a></li>
+                    <li><a href="{% url 'store:register' %}">Create account</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h2>Studio</h2>
+                <p class="footer-note">A AUREN portfolio project.</p>
+                <ul>
+                    <li><a href="/">AUREN <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="/projects/">Completed projects <span aria-hidden="true">↗</span></a></li>
+                    <li><a href="mailto:{{ nexora.email }}">{{ nexora.email }}</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="shell footer-bottom">
+            <span>© <span id="storeYear">2026</span> AUREN STUDIO. All rights reserved.</span>
+            <span class="footer-meta">Cash on delivery · Secure checkout · 14-day returns</span>
+        </div>
+    </footer>
+
+    <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></symbol>
+        <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></symbol>
+        <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></symbol>
+        <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"></path></symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"></path></symbol>
+    </svg>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

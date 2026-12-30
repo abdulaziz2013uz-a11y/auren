@@ -1,0 +1,49 @@
+{% extends "orders/base.html" %}
+
+{% block page_name %}legal{% endblock %}
+{% block title %}Terms of Service — AUREN{% endblock %}
+{% block meta_description %}The basic terms that apply to AUREN project enquiries, pricing and delivery.{% endblock %}
+{% block og_title %}Terms of Service — AUREN{% endblock %}
+{% block og_description %}The basic terms that apply to AUREN project enquiries, pricing and delivery.{% endblock %}
+{% block body_class %}page-legal{% endblock %}
+
+{% block content %}
+    <section class="page-hero">
+        <div class="hero-grid-lines" aria-hidden="true"></div>
+        <div class="hero-halo hero-halo-one" aria-hidden="true"></div>
+        <div class="container">
+            <p class="eyebrow reveal"><span class="eyebrow-mark"></span> Legal</p>
+            <h1 class="reveal">Terms of <em>Service.</em></h1>
+            <div class="page-hero-footer reveal">
+                <p>These terms explain how project enquiries, pricing and delivery work at AUREN.</p>
+                <span class="page-hero-count">Last updated: December 2026</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container legal-layout">
+            <article class="legal-body">
+                <h2>Enquiries and proposals</h2>
+                <p>Information on this website describes AUREN services and starting price ranges. It is not a binding offer. Every project is defined by a separate written scope that lists the work, features, integrations, timeline and final price.</p>
+
+                <h2>Pricing</h2>
+                <p>Displayed package prices are starting points for the described scope. The final price depends on the signed technical scope, integrations, effort, licensing, hosting and delivery requirements. Optional modules are quoted separately.</p>
+
+                <h2>Demonstration projects</h2>
+                <p>The projects shown in the portfolio are working demonstrations built by AUREN. They are labelled as demonstrations and are not presented as completed client work.</p>
+
+                <h2>Source code and ownership</h2>
+                <p>The ownership of the delivered source code is agreed in the project contract. It is normally transferred to the client after full payment, unless the contract says otherwise.</p>
+
+                <h2>Support and maintenance</h2>
+                <p>Technical support is agreed per project. Its duration, response scope and price are written in the contract and are not included automatically in every package.</p>
+
+                <h2>Contact</h2>
+                <p>For questions about these terms, write to the contact email on this website or use the project enquiry form.</p>
+
+                <p class="legal-back"><a class="button button-outline" href="{% url 'home' %}#contact">Return to the enquiry form</a></p>
+            </article>
+        </div>
+    </section>
+{% endblock %}

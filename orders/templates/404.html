@@ -1,0 +1,27 @@
+{% extends "orders/base.html" %}
+
+{% block page_name %}not-found{% endblock %}
+{% block title %}Page not found — AUREN{% endblock %}
+{% block meta_description %}The page you requested could not be found. Explore AUREN work or start a project.{% endblock %}
+{% block og_title %}Page not found — AUREN{% endblock %}
+{% block og_description %}The page you requested could not be found.{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block content %}
+    <section class="page-hero error-hero">
+        <div class="hero-grid-lines" aria-hidden="true"></div>
+        <div class="hero-halo hero-halo-one" aria-hidden="true"></div>
+        <div class="container">
+            <p class="eyebrow"><span class="eyebrow-mark"></span> 404 / Not Found</p>
+            <h1>This page has<br><em>moved on.</em></h1>
+            <div class="page-hero-footer">
+                <p>The link may be outdated or the page may never have existed. The work is still here — and we are still shaping what's next.</p>
+                <span class="page-hero-count">AUREN</span>
+            </div>
+            <div class="hero-actions">
+                <a class="button button-gold" href="{% url 'home' %}">Back to homepage <span aria-hidden="true">↗</span></a>
+                <a class="button button-outline" href="{% url 'project_list' %}">View selected work</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

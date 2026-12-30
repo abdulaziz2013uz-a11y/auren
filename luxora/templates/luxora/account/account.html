@@ -1,0 +1,89 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}My account — LUXORA{% endblock %}
+{% block body_class %}page-account{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+    <div class="shell account-head">
+        <div>
+            <p class="overline">Member since {{ user.date_joined|date:"F Y" }}</p>
+            <h1>Hello, {{ user.first_name|default:user.username }}.</h1>
+        </div>
+        <div class="account-head-actions">
+            <a class="btn btn-ghost" href="{% url 'luxora:order_history' %}">Order history</a>
+            <form method="post" action="{% url 'luxora:logout' %}">
+                {% csrf_token %}
+                <button class="btn btn-ghost" type="submit">Sign out</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div class="shell account-layout">
+    <form class="account-form" method="post" novalidate>
+        {% csrf_token %}
+        <h2>Your details</h2>
+        <p class="form-note">These details are prefilled at checkout.</p>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.first_name.id_for_label }}">First name</label>
+                {{ form.first_name }}
+                {% for error in form.first_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                {{ form.last_name }}
+                {% for error in form.last_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.email.id_for_label }}">Email address</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.phone.id_for_label }}">Phone number</label>
+                {{ form.phone }}
+                {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.city.id_for_label }}">City</label>
+                {{ form.city }}
+                {% for error in form.city.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.address.id_for_label }}">Delivery address</label>
+            {{ form.address }}
+            {% for error in form.address.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="btn btn-dark" type="submit">Save changes</button>
+    </form>
+
+    <aside class="account-aside">
+        <div class="account-stat">
+            <strong>{{ order_count }}</strong>
+            <span>order{{ order_count|pluralize }} placed</span>
+        </div>
+        <h2>Recent orders</h2>
+        {% if orders %}
+            <ul class="account-orders">
+                {% for order in orders %}
+                    <li>
+                        <a href="{{ order.get_absolute_url }}">
+                            <strong>{{ order.number }}</strong>
+                            <span>{{ order.created_at|date:"j M Y" }}</span>
+                            <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a class="text-link" href="{% url 'luxora:order_history' %}">All orders <span aria-hidden="true">→</span></a>
+        {% else %}
+            <p class="empty-copy">No orders yet. Your first order will appear here.</p>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

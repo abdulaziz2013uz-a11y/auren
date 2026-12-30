@@ -1,0 +1,23 @@
+{% extends "bella/dashboard/base.html" %}
+
+{% block title %}{% if category %}Edit {{ category.name }}{% else %}New section{% endif %} — BELLA dashboard{% endblock %}
+{% block dash_active %}menu{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div><p class="kicker"><a href="{% url 'bella:dashboard_menu' %}">Menu</a> / {% if category %}{{ category.name }}{% else %}New section{% endif %}</p><h2>{% if category %}Edit section{% else %}Add a section{% endif %}</h2></div>
+</header>
+
+<form class="dash-form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field"><label for="{{ form.name.id_for_label }}">Name</label>{{ form.name }}{% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field-row">
+        <div class="field"><label for="{{ form.image.id_for_label }}">Image</label>{{ form.image }}</div>
+        <div class="field"><label for="{{ form.display_order.id_for_label }}">Display order</label>{{ form.display_order }}</div>
+    </div>
+    <label class="check">{{ form.is_active }} <span>Show on the menu</span></label>
+    <button class="btn btn-wine" type="submit">{% if category %}Save section{% else %}Create section{% endif %}</button>
+</form>
+{% endblock %}

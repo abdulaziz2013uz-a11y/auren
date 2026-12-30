@@ -1,0 +1,94 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}Shopping bag — LUXORA{% endblock %}
+{% block body_class %}page-cart{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+    <div class="shell">
+        <p class="overline">Your selection</p>
+        <h1>Shopping bag</h1>
+    </div>
+</section>
+
+<div class="shell">
+    {% if items %}
+        <div class="cart-layout">
+            <div class="cart-items">
+                <div class="cart-ship">
+                    {% if cart.shipping_fee %}
+                        <p>Add <strong>${{ cart.free_shipping_remaining }}</strong> more for complimentary delivery.</p>
+                    {% else %}
+                        <p>Your order qualifies for complimentary delivery.</p>
+                    {% endif %}
+                    <div class="ship-bar"><span style="width: {% widthratio cart.subtotal cart.shipping_threshold 100 %}%"></span></div>
+                </div>
+
+                <form method="post" action="{% url 'luxora:cart_update' %}" class="cart-form">
+                    {% csrf_token %}
+                    <div class="cart-head" aria-hidden="true">
+                        <span>Piece</span><span>Quantity</span><span>Total</span>
+                    </div>
+                    {% for item in items %}
+                        <article class="cart-line">
+                            <div class="cart-line-product">
+                                <a class="cart-thumb" href="{{ item.product.get_absolute_url }}">
+                                    {% if item.product.cover_image %}
+                                        <img src="{{ item.product.cover_image.url }}" alt="{{ item.product.name }}">
+                                    {% else %}
+                                        <span class="cart-placeholder" aria-hidden="true">{{ item.product.name|slice:":1" }}</span>
+                                    {% endif %}
+                                </a>
+                                <div>
+                                    <h2><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h2>
+                                    <p class="cart-meta">
+                                        {{ item.product.brand }}
+                                        {% if item.size %} · Size {{ item.size }}{% endif %}
+                                        {% if item.color %} · {{ item.color }}{% endif %}
+                                    </p>
+                                    <p class="cart-unit">${{ item.product.effective_price|floatformat:2 }}</p>
+                                </div>
+                            </div>
+                            <div class="cart-qty">
+                                <label class="sr-only" for="qty{{ item.index }}">Quantity for {{ item.product.name }}</label>
+                                <input id="qty{{ item.index }}" type="number" name="quantity_{{ item.index }}" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" inputmode="numeric">
+                            </div>
+                            <div class="cart-line-total">
+                                <strong>${{ item.line_total|floatformat:2 }}</strong>
+                                <button class="cart-remove" type="submit" formaction="{% url 'luxora:cart_remove' %}" formnovalidate name="index" value="{{ item.index }}">Remove</button>
+                            </div>
+                        </article>
+                    {% endfor %}
+                    <div class="cart-form-actions">
+                        <button class="btn btn-ghost" type="submit">Update bag</button>
+                        <a class="text-link" href="{% url 'luxora:shop' %}">Continue shopping <span aria-hidden="true">→</span></a>
+                    </div>
+                </form>
+            </div>
+
+            <aside class="cart-summary" aria-label="Order summary">
+                <h2>Order summary</h2>
+                <dl>
+                    <div><dt>Subtotal</dt><dd>${{ cart.subtotal|floatformat:2 }}</dd></div>
+                    <div><dt>Delivery</dt><dd>{% if cart.shipping_fee %}${{ cart.shipping_fee|floatformat:2 }}{% else %}Complimentary{% endif %}</dd></div>
+                    <div class="summary-total"><dt>Total</dt><dd>${{ cart.total|floatformat:2 }}</dd></div>
+                </dl>
+                <a class="btn btn-dark btn-block" href="{% url 'luxora:checkout' %}">Proceed to checkout</a>
+                <ul class="summary-list">
+                    <li>Cash on delivery available</li>
+                    <li>Free returns within 14 days</li>
+                    <li>Secure, encrypted checkout</li>
+                </ul>
+                <p class="summary-help">Questions about sizing? <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a></p>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="overline">Your bag is empty</p>
+            <h2>Nothing in the bag — yet.</h2>
+            <p>Explore the collection and find a piece worth keeping.</p>
+            <a class="btn btn-dark" href="{% url 'luxora:shop' %}">Shop the collection</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

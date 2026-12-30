@@ -1,0 +1,55 @@
+{% extends "luxora/base.html" %}
+
+{% block title %}Client care — LUXORA{% endblock %}
+{% block body_class %}page-contact{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="shell">
+        <p class="overline">Client care</p>
+        <h1>We are here to help.</h1>
+        <p class="page-copy">Sizing, styling, delivery or alterations — message the atelier and we will reply within one business day.</p>
+    </div>
+</section>
+
+<div class="shell contact-layout">
+    <form class="contact-form" method="post" novalidate>
+        {% csrf_token %}
+        <div class="field-row">
+            <div class="field">
+                <label for="{{ form.name.id_for_label }}">Your name</label>
+                {{ form.name }}
+                {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.email.id_for_label }}">Email address</label>
+                {{ form.email }}
+                {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="{{ form.subject.id_for_label }}">Subject</label>
+            {{ form.subject }}
+            {% for error in form.subject.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+            <label for="{{ form.message.id_for_label }}">Message</label>
+            {{ form.message }}
+            {% for error in form.message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <button class="btn btn-dark" type="submit">Send message</button>
+    </form>
+
+    <aside class="contact-aside">
+        <h2>The atelier</h2>
+        <p>12 Amir Temur Avenue<br>Tashkent, Uzbekistan</p>
+        <p>Monday – Saturday<br>10:00 – 20:00</p>
+        <p><a href="mailto:{{ nexora.email }}">{{ nexora.email }}</a></p>
+        <div class="aside-cta">
+            <p>Prefer to talk to a stylist?</p>
+            <a class="btn btn-dark btn-block" href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>
+        </div>
+        <p class="demo-note-small">This is a demonstration website built by AUREN. To order a store like this, call <a href="tel:{{ nexora.phone_tel }}">{{ nexora.phone }}</a>.</p>
+    </aside>
+</div>
+{% endblock %}

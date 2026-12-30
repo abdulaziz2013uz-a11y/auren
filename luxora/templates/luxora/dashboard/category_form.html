@@ -1,0 +1,26 @@
+{% extends "luxora/dashboard/base.html" %}
+
+{% block title %}{% if category %}Edit {{ category.name }}{% else %}New collection{% endif %} — LUXORA dashboard{% endblock %}
+{% block dash_active %}categories{% endblock %}
+
+{% block dashboard_content %}
+<header class="dash-head">
+    <div>
+        <p class="overline"><a href="{% url 'luxora:dashboard_categories' %}">Collections</a> / {% if category %}{{ category.name }}{% else %}New{% endif %}</p>
+        <h2>{% if category %}Edit collection{% else %}Add a collection{% endif %}</h2>
+    </div>
+</header>
+
+<form class="dash-form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field"><label for="{{ form.name.id_for_label }}">Name</label>{{ form.name }}{% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    <div class="field-row">
+        <div class="field"><label for="{{ form.image.id_for_label }}">Image</label>{{ form.image }}{% for error in form.image.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+        <div class="field"><label for="{{ form.display_order.id_for_label }}">Display order</label>{{ form.display_order }}{% for error in form.display_order.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+    </div>
+    <label class="check">{{ form.is_active }} <span>Visible in the storefront</span></label>
+    <button class="btn btn-dark" type="submit">{% if category %}Save changes{% else %}Create collection{% endif %}</button>
+</form>
+{% endblock %}

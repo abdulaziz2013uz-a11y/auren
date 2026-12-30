@@ -1,0 +1,24 @@
+<article class="room-card">
+    <a class="room-media" href="{{ room_type.get_absolute_url }}">
+        {% if room_type.cover_image %}
+            <img src="{{ room_type.cover_image.url }}" alt="{{ room_type.name }}" loading="lazy">
+        {% else %}
+            <span class="room-fallback" aria-hidden="true">{{ room_type.name|slice:":1" }}</span>
+        {% endif %}
+        <span class="room-rate">from ${{ room_type.price_per_night|floatformat:0 }}<small>/ night</small></span>
+    </a>
+    <div class="room-body">
+        <h3><a href="{{ room_type.get_absolute_url }}">{{ room_type.name }}</a></h3>
+        <p class="room-tagline">{{ room_type.tagline }}</p>
+        <ul class="room-facts">
+            <li>{{ room_type.size_sqm }} m²</li>
+            <li>Up to {{ room_type.max_guests }} guests</li>
+            <li>{{ room_type.bed_type }}</li>
+            {% if room_type.view %}<li>{{ room_type.view }}</li>{% endif %}
+        </ul>
+        <div class="room-actions">
+            <a class="btn btn-outline" href="{{ room_type.get_absolute_url }}">View room</a>
+            <a class="btn btn-brass" href="{% url 'grandpalace:book' %}?room={{ room_type.slug }}">Check rates</a>
+        </div>
+    </div>
+</article>
