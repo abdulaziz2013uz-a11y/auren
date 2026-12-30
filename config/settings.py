@@ -13,15 +13,23 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Local development convenience only. Real environment variables (including
+# Render's dashboard/Blueprint variables) always win, and no .env file is
+# committed or required on Render.
+load_dotenv(BASE_DIR / ".env", override=False)
 
-def env_bool(name, default=False):
-    value = os.environ.get(name)
-    if value is None:
+
+def env_bool(name, default=False, environ=None):
+    env = os.environ if environ is None else environ
+    value = env.get(name)
+    if value is None or not value.strip():
         return default
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
@@ -83,6 +91,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -117,14 +126,53 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
+# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+def _database_config(debug, environ=None):
+    """Build DATABASES from DATABASE_URL, keeping SQLite for local dev only.
+
+    Production (DJANGO_DEBUG=false) requires DATABASE_URL (Render PostgreSQL)
+    and refuses to fall back to the container's ephemeral SQLite filesystem.
+    """
+    env = os.environ if environ is None else environ
+    database_url = (env.get("DATABASE_URL") or "").strip()
+
+    if database_url:
+        conn_max_age = int(env.get("DATABASE_CONN_MAX_AGE", "600"))
+        # Render Postgres supports sslmode=require on both internal and
+        # external URLs (internal TLS uses self-signed certs, so use "require",
+        # never "verify-full", unless an explicit CA is configured).
+        ssl_require = env_bool("DATABASE_SSL_REQUIRE", not debug, env)
+        database = dj_database_url.config(
+            default=database_url,
+            conn_max_age=conn_max_age,
+            conn_health_checks=True,
+            ssl_require=ssl_require,
+        )
+        if database["ENGINE"] != "django.db.backends.sqlite3":
+            options = dict(database.get("OPTIONS", {}))
+            options.setdefault(
+                "connect_timeout",
+                int(env.get("DATABASE_CONNECT_TIMEOUT", "10")),
+            )
+            database["OPTIONS"] = options
+        return {"default": database}
+
+    if not debug:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must be set when DJANGO_DEBUG=false. "
+            "Production refuses to use ephemeral SQLite storage."
+        )
+
+    return {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
+
+
+DATABASES = _database_config(DEBUG)
 
 
 # Password validation
@@ -199,14 +247,33 @@ STORE_LOGIN_URL = '/shop/login/'
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
+# https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Uploaded project covers and screenshots
-MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+# Django 6.1 STORAGES API (STATICFILES_STORAGE was removed in Django 6.0).
+# CompressedStaticFilesStorage pre-compresses static assets (.gz) during
+# collectstatic and never raises missing-manifest ValueError when templates
+# render {% static %} before collectstatic (e.g. python manage.py test on a
+# clean checkout). WhiteNoise middleware serves the compressed files.
+# User media stays on FileSystemStorage so ImageField.url returns /media/<name>.
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+
+# Media files (project covers/screenshots, demo catalog images, admin uploads).
+# Committed demo images live in BASE_DIR / 'media' inside the git repository.
+# DJANGO_MEDIA_ROOT may point to a paid persistent disk mounted outside the
+# repository (e.g. /var/data/auren-media). Without external storage or a disk,
+# runtime uploads on Render's ephemeral filesystem are NOT persistent.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT", "").strip() or str(BASE_DIR / 'media')
 
 # Browser and transport hardening. The secure-cookie flags follow DEBUG and
 # can be overridden per environment when TLS terminates in front of Django.
@@ -232,3 +299,19 @@ if env_bool("DJANGO_BEHIND_HTTPS_PROXY", False):
 # Keep uploads from exhausting storage on the shared filesystem.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+
+# Send application logs to stdout/stderr so Gunicorn / Render log streams
+# capture order, notification and AI assistant events in production.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
+    },
+}
